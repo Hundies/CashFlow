@@ -347,9 +347,10 @@ body.wl-dragging,body.wl-dragging *{-webkit-user-select:none!important;user-sele
 .wl-chk.on{background:var(--gold);border-color:var(--gold)}
 .wl-no{font-size:12px;font-weight:800;color:var(--gold2);width:16px;text-align:center;flex-shrink:0}
 .wl-body{flex:1;min-width:0}
-.wl-body input{width:100%;background:transparent;border:none;outline:none;font-family:'Noto Sans KR',sans-serif;color:var(--text);padding:0;-webkit-appearance:none}
+.wl-body input{width:100%;background:#fff;border:1.5px solid var(--bd);border-radius:6px;outline:none;font-family:'Noto Sans KR',sans-serif;color:var(--text);padding:4px 7px;margin-bottom:3px;-webkit-appearance:none;-webkit-user-select:text;user-select:text;transition:border-color .15s}
+.wl-body input:focus{border-color:var(--gold)}
 .wl-nm{font-size:13px;font-weight:700}
-.wl-pr{font-size:11px;font-weight:600;color:var(--t2)!important}
+.wl-pr{font-size:12px;font-weight:600}
 .wl-res{font-size:10px;color:#6b4fd6;font-weight:700}
 .wl-btn{width:26px;height:26px;border:none;border-radius:7px;background:#fff;color:var(--t2);font-size:12px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0}
 .wl-btn:disabled{opacity:.3}
@@ -668,9 +669,9 @@ body.wl-dragging,body.wl-dragging *{-webkit-user-select:none!important;user-sele
     <div style="font-size:10px;color:var(--t2);text-align:center;padding:6px 12px 0">1번부터 사고 싶은 순서 · 체크한 물건만 목록에 표시 (앞 순서를 산 뒤 남은 돈으로 계산)</div>
     <div class="modal-sec" style="overflow-y:auto;flex:1;padding:2px 10px"><div id="wish-list"></div></div>
     <div class="modal-sec" style="display:flex;flex-direction:column;gap:6px">
-      <input id="wish-name" type="text" lang="ko" autocomplete="off" placeholder="물건 이름" maxlength="30" style="width:100%;background:#fff;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;padding:8px 10px;outline:none;font-family:'Noto Sans KR',sans-serif;-webkit-appearance:none">
+      <input id="wish-name" type="text" lang="ko" autocomplete="off" placeholder="물건 이름" maxlength="30" enterkeyhint="next" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();document.getElementById('wish-price').focus();}" style="width:100%;background:#fff;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;padding:8px 10px;outline:none;font-family:'Noto Sans KR',sans-serif;-webkit-appearance:none">
       <div style="display:flex;gap:6px;align-items:center">
-        <input id="wish-price" type="number" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="가격 (원)" oninput="hint('wish-price','wish-price-hint')" onkeydown="if(event.key==='Enter')addWish()" style="flex:1;min-width:0;background:#fff;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;padding:8px 10px;outline:none;font-family:'Noto Sans KR',sans-serif;-webkit-appearance:none">
+        <input id="wish-price" type="number" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="가격 (원)" oninput="hint('wish-price','wish-price-hint')" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();wishPriceEnter();}" style="flex:1;min-width:0;background:#fff;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;padding:8px 10px;outline:none;font-family:'Noto Sans KR',sans-serif;-webkit-appearance:none">
         <button class="btn-submit" style="width:auto;padding:9px 16px" onclick="addWish()">추가</button>
       </div>
       <div class="amount-hint" id="wish-price-hint" style="font-size:11px;color:var(--gold2);min-height:14px"></div>
@@ -1893,14 +1894,11 @@ function calcWishes(){
       rb+=dt;days.push({dk,bal:rb});
     });
   });
-  // 그 날 이후로 잔고가 가장 낮아지는 값 (사고 나서 마이너스 안 되게)
-  const sufMin=new Array(days.length);let mn=Infinity;
-  for(let i=days.length-1;i>=0;i--){mn=Math.min(mn,days[i].bal);sufMin[i]=mn;}
   let cum=0,from=0,no=0;
   list.forEach(w=>{
     no++;cum+=w.price;
     let found=-1;
-    if(from>=0)for(let i=from;i<days.length;i++){if(sufMin[i]>=cum){found=i;break;}}
+    if(from>=0)for(let i=from;i<days.length;i++){if(days[i].bal>=cum){found=i;break;}}
     if(found<0){_wishRes[w.id]={no,ok:false};from=-1;return;}
     from=found;
     const dk=days[found].dk;
@@ -1940,17 +1938,31 @@ function openWishSettings(){
   document.getElementById('wish-name').value='';document.getElementById('wish-price').value='';document.getElementById('wish-price-hint').textContent='';
   renderWishList();openModal('wishModal');wishDragInit();
 }
+let _wlRefocus=null;
+function wishRowKey(e,inp){
+  if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();
+  _wlRefocus={i:inp.dataset.i,f:inp.dataset.f==='n'?'p':'n'};
+  const t=document.querySelector('#wish-list input[data-i="'+_wlRefocus.i+'"][data-f="'+_wlRefocus.f+'"]');
+  if(t)t.focus(); // 포커스 이동 → 바뀐 값은 change로 저장
+}
 function renderWishList(){
   const el=document.getElementById('wish-list');const ws=state.wishes||[];
+  const ae=document.activeElement;const keep=_wlRefocus||(ae&&ae.closest&&ae.closest('#wish-list')&&ae.dataset.f?{i:ae.dataset.i,f:ae.dataset.f}:null);_wlRefocus=null;
+  setTimeout(()=>{if(!keep)return;const t=document.querySelector('#wish-list input[data-i="'+keep.i+'"][data-f="'+keep.f+'"]');if(t&&document.activeElement!==t)t.focus();},0);
   if(!ws.length){el.innerHTML='<div style="font-size:12px;color:var(--t2);text-align:center;padding:14px 0">아래에서 물건을 추가해줘</div>';return;}
   const chk='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
   el.innerHTML=ws.map((w,i)=>{
     const r=_wishRes[w.id];
     const res=!w.show?'<span style="color:var(--t3)">표시 안 함</span>':!(w.price>0)?'':r&&r.ok?wishDateLabel(r.dk)+' 구매 가능':'기간 내 불가';
-    return '<div class="wl-item" data-i="'+i+'"><span class="wl-hd">≡</span><button class="wl-chk'+(w.show?' on':'')+'" onclick="wishCheck('+i+')">'+(w.show?chk:'')+'</button><span class="wl-no">'+(i+1)+'</span><div class="wl-body"><input class="wl-nm" value="'+escWish(w.name)+'" maxlength="30" onchange="wishEdit('+i+',\'name\',this.value)"><input class="wl-pr" type="number" inputmode="numeric" pattern="[0-9]*" value="'+w.price+'" onchange="wishEdit('+i+',\'price\',this.value)" onfocus="this.select()"><div class="wl-res">'+fmt(w.price)+'원 · '+res+'</div></div><button class="wl-btn del" onclick="wishDel('+i+')">✕</button></div>';
+    return '<div class="wl-item" data-i="'+i+'"><span class="wl-hd">≡</span><button class="wl-chk'+(w.show?' on':'')+'" onclick="wishCheck('+i+')">'+(w.show?chk:'')+'</button><span class="wl-no">'+(i+1)+'</span><div class="wl-body"><input class="wl-nm" data-i="'+i+'" data-f="n" value="'+escWish(w.name)+'" maxlength="30" enterkeyhint="next" onkeydown="wishRowKey(event,this)" onchange="wishEdit('+i+',\'name\',this.value)"><input class="wl-pr" data-i="'+i+'" data-f="p" type="number" inputmode="numeric" pattern="[0-9]*" value="'+w.price+'" enterkeyhint="next" onkeydown="wishRowKey(event,this)" onchange="wishEdit('+i+',\'price\',this.value)" onfocus="this.select()"><div class="wl-res">'+fmt(w.price)+'원 · '+res+'</div></div><button class="wl-btn del" onclick="wishDel('+i+')">✕</button></div>';
   }).join('');
 }
 function wishChanged(){save();renderTimeline();renderWishList();}
+function wishPriceEnter(){
+  const n=document.getElementById('wish-name').value.trim(),p=parseInt(document.getElementById('wish-price').value)||0;
+  if(n&&p>0)addWish();
+  document.getElementById('wish-name').focus();
+}
 function addWish(){
   const n=document.getElementById('wish-name').value.trim();const p=parseInt(document.getElementById('wish-price').value)||0;
   if(!n){document.getElementById('wish-name').focus();return;}
