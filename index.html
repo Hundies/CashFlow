@@ -333,10 +333,12 @@ h1{font-size:36px;color:#888;font-weight:400;letter-spacing:.01em;pointer-events
 .wish-sw.on span::after{transform:translateX(14px)}
 .wish-ic.on{background:#8b6cf0;border-color:#8b6cf0;color:#fff}
 .wish-ic:active{opacity:.7}
-.wish-row{display:flex;align-items:center;gap:6px;padding:5px 8px;background:#f1ecff;border-top:1px dashed #8b6cf0}
+.wish-row{display:flex;align-items:center;gap:7px;padding:5px 8px;min-height:26px;box-sizing:border-box;background:#f1ecff}
+.timeline-day.wish-day,.tl-group.wish-group{display:block}
+#page-cashflow{padding-top:2px}
 .wish-tag{font-size:9px;font-weight:700;color:#fff;background:#8b6cf0;border-radius:4px;padding:1px 5px;flex-shrink:0}
-.wish-nm{flex:1;min-width:0;font-size:12px;font-weight:700;color:#4a3699;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wish-pr{font-size:12px;font-weight:700;color:#6b4fd6;flex-shrink:0;text-align:right;line-height:1.2}
+.wish-nm{flex:1;min-width:0;font-size:11px;font-weight:600;color:#4a3699;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wish-pr{font-size:11px;font-weight:600;color:#6b4fd6;flex-shrink:0;text-align:right;line-height:1.2}
 .wish-pr small{display:block;font-size:9px;font-weight:600;color:var(--t2)}
 .wl-item{display:flex;align-items:center;gap:6px;padding:7px 4px;border-bottom:1px solid var(--bd);background:var(--s2);position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .wl-item.wl-drag{opacity:.5;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18);border-radius:8px;transition:none!important}
@@ -1926,7 +1928,7 @@ function wishRowsHtml(dk){
 }
 function wishNowHtml(){
   if(!state.wishOn||!_wishNow.length)return '';
-  return '<div class="timeline-day"><div class="tl-date-label today">지금 바로 구매 가능</div><div class="tl-group">'+_wishNow.map(wishRowHtml).join('')+'<div class="day-balance-row"><span class="day-balance-label">잔고</span><span class="day-balance-val">'+fmt(state.currentBalance-wishSpent(''))+'원</span></div></div></div>';
+  return '<div class="timeline-day wish-day"><div class="tl-date-label today">지금 바로 구매 가능</div><div class="tl-group wish-group">'+_wishNow.map(wishRowHtml).join('')+'<div class="day-balance-row"><span class="day-balance-label">잔고</span><span class="day-balance-val">'+fmt(state.currentBalance-wishSpent(''))+'원</span></div></div></div>';
 }
 function escWish(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderWishBar(){
