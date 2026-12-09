@@ -326,6 +326,11 @@ h1{font-size:36px;color:#888;font-weight:400;letter-spacing:.01em;pointer-events
 .wish-sum b{color:var(--text);font-weight:700}
 .wish-sum .wd{color:#6b4fd6;font-weight:700}
 .wish-ic{width:28px;height:28px;flex-shrink:0;border-radius:8px;border:1.5px solid var(--bd);background:var(--s2);color:#aaa99a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:all .15s}
+.wish-sw{width:46px;flex-shrink:0;background:none;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 8px 0 0}
+.wish-sw span{width:34px;height:20px;border-radius:10px;background:#d6d4cc;position:relative;transition:background .2s}
+.wish-sw span::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s ease-out}
+.wish-sw.on span{background:#8b6cf0}
+.wish-sw.on span::after{transform:translateX(14px)}
 .wish-ic.on{background:#8b6cf0;border-color:#8b6cf0;color:#fff}
 .wish-ic:active{opacity:.7}
 .wish-row{display:flex;align-items:center;gap:6px;padding:5px 8px;background:#f1ecff;border-top:1px dashed #8b6cf0}
@@ -377,10 +382,6 @@ body.wl-dragging,body.wl-dragging *{-webkit-user-select:none!important;user-sele
 
 <!-- 현금흐름 -->
 <div class="page active" id="page-cashflow">
-  <div class="wish-bar">
-    <button class="wish-ic" id="wish-toggle" onclick="toggleWish()" aria-label="구매 시점 표시"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 8H6.2"/></svg></button>
-    <button class="wish-ic" onclick="openWishSettings()" aria-label="사고 싶은 물건 설정"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="#f8f6f0"/><circle cx="16" cy="12" r="2" fill="#f8f6f0"/><circle cx="10" cy="18" r="2" fill="#f8f6f0"/></svg></button>
-  </div>
   <div id="timeline-content"></div>
 </div>
 
@@ -3723,6 +3724,10 @@ async function init(){
   <div class="modal-box" style="max-width:300px">
     <div class="modal-title">메뉴</div>
     <div style="padding:10px 12px 12px;display:flex;flex-direction:column;gap:7px">
+      <div class="mbtn wish-menu" style="background:var(--s2);color:var(--text);border:1.5px solid var(--bd);margin:0;padding:0;display:flex;align-items:stretch">
+        <button onclick="closeModal('menuModal');openWishSettings()" style="flex:1;background:none;border:none;color:inherit;font:inherit;font-weight:inherit;cursor:pointer;padding:10px 0 10px 46px">사고 싶은 물건</button>
+        <button id="wish-toggle" class="wish-sw" onclick="toggleWish()" aria-label="목록 표시 켜기/끄기"><span></span></button>
+      </div>
       <button class="mbtn" style="background:var(--s2);color:var(--text);border:1.5px solid var(--bd);margin:0;text-align:center;justify-content:center" onclick="closeModal('menuModal');openTimeMachine()">Journey</button>
       <button class="mbtn" style="background:var(--s2);color:var(--text);border:1.5px solid var(--bd);margin:0;text-align:center;justify-content:center" onclick="closeModal('menuModal');openModal('dataModal')">데이터 관리</button>
       <button class="mbtn" style="background:#eef6ff;color:#3a6fb0;border:1.5px solid #bcd3ef;margin:0;text-align:center;justify-content:center" onclick="closeModal('menuModal');loadSampleData()">예시 데이터 넣기 (테스트용)</button>
