@@ -320,6 +320,35 @@ h1{font-size:36px;color:#888;font-weight:400;letter-spacing:.01em;pointer-events
 .lt-prize-amt{font-size:14px;font-weight:700;color:var(--text)}
 .lt-edit-prize-btn:active .lt-prize-rank{color:rgba(255,255,255,.8)}
 .lt-edit-prize-btn:active .lt-prize-amt{color:#fff}
+/* ── 사고 싶은 물건 ── */
+.wish-bar{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding:0 2px 8px;margin-bottom:6px;border-bottom:1px solid var(--bd)}
+.wish-sum{flex:1;min-width:0;font-size:12px;color:var(--t2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wish-sum b{color:var(--text);font-weight:700}
+.wish-sum .wd{color:#6b4fd6;font-weight:700}
+.wish-ic{width:28px;height:28px;flex-shrink:0;border-radius:8px;border:1.5px solid var(--bd);background:var(--s2);color:#aaa99a;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:all .15s}
+.wish-ic.on{background:#8b6cf0;border-color:#8b6cf0;color:#fff}
+.wish-ic:active{opacity:.7}
+.wish-row{display:flex;align-items:center;gap:6px;padding:5px 8px;background:#f1ecff;border-top:1px dashed #8b6cf0}
+.wish-tag{font-size:9px;font-weight:700;color:#fff;background:#8b6cf0;border-radius:4px;padding:1px 5px;flex-shrink:0}
+.wish-nm{flex:1;min-width:0;font-size:12px;font-weight:700;color:#4a3699;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wish-pr{font-size:12px;font-weight:700;color:#6b4fd6;flex-shrink:0;text-align:right;line-height:1.2}
+.wish-pr small{display:block;font-size:9px;font-weight:600;color:var(--t2)}
+.wl-item{display:flex;align-items:center;gap:6px;padding:7px 4px;border-bottom:1px solid var(--bd);background:var(--s2);position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wl-item.wl-drag{opacity:.5;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18);border-radius:8px;transition:none!important}
+.wl-hd{font-size:18px;color:#bbb;width:18px;text-align:center;flex-shrink:0;cursor:grab;touch-action:none;line-height:1}
+body.wl-dragging,body.wl-dragging *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing}
+.wl-item:last-child{border-bottom:none}
+.wl-chk{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--bd);background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;color:#fff}
+.wl-chk.on{background:var(--gold);border-color:var(--gold)}
+.wl-no{font-size:12px;font-weight:800;color:var(--gold2);width:16px;text-align:center;flex-shrink:0}
+.wl-body{flex:1;min-width:0}
+.wl-body input{width:100%;background:transparent;border:none;outline:none;font-family:'Noto Sans KR',sans-serif;color:var(--text);padding:0;-webkit-appearance:none}
+.wl-nm{font-size:13px;font-weight:700}
+.wl-pr{font-size:11px;font-weight:600;color:var(--t2)!important}
+.wl-res{font-size:10px;color:#6b4fd6;font-weight:700}
+.wl-btn{width:26px;height:26px;border:none;border-radius:7px;background:#fff;color:var(--t2);font-size:12px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0}
+.wl-btn:disabled{opacity:.3}
+.wl-btn.del{color:var(--red)}
 </style>
 </head>
 <body style="background:#fff!important">
@@ -347,7 +376,13 @@ h1{font-size:36px;color:#888;font-weight:400;letter-spacing:.01em;pointer-events
 <div id="page-wrap" style="padding-top:var(--header-h,88px)">
 
 <!-- 현금흐름 -->
-<div class="page active" id="page-cashflow"><div id="timeline-content"></div></div>
+<div class="page active" id="page-cashflow">
+  <div class="wish-bar">
+    <button class="wish-ic" id="wish-toggle" onclick="toggleWish()" aria-label="구매 시점 표시"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.6 12.2a2 2 0 0 0 2 1.6h8.2a2 2 0 0 0 2-1.5L21.5 8H6.2"/></svg></button>
+    <button class="wish-ic" onclick="openWishSettings()" aria-label="사고 싶은 물건 설정"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="#f8f6f0"/><circle cx="16" cy="12" r="2" fill="#f8f6f0"/><circle cx="10" cy="18" r="2" fill="#f8f6f0"/></svg></button>
+  </div>
+  <div id="timeline-content"></div>
+</div>
 
 <!-- Summary -->
 <div class="page" id="page-overview" style="padding-top:10px"><div id="overview-content"></div></div>
@@ -622,6 +657,24 @@ h1{font-size:36px;color:#888;font-weight:400;letter-spacing:.01em;pointer-events
       <div class="amount-hint" id="balance-hint" style="margin-top:6px;text-align:center;font-size:13px"></div>
       <button class="btn-submit" onclick="saveBalance()" style="margin-top:14px">저장</button>
     </div>
+  </div>
+</div>
+
+<!-- 사고 싶은 물건 설정 -->
+<div class="modal-ov" id="wishModal" onclick="if(event.target===this)closeModal('wishModal')">
+  <div class="modal-box" style="max-width:360px;width:92%;max-height:86vh;display:flex;flex-direction:column">
+    <div class="modal-title">사고 싶은 물건</div>
+    <div style="font-size:10px;color:var(--t2);text-align:center;padding:6px 12px 0">1번부터 사고 싶은 순서 · 체크한 물건만 목록에 표시 (앞 순서를 산 뒤 남은 돈으로 계산)</div>
+    <div class="modal-sec" style="overflow-y:auto;flex:1;padding:2px 10px"><div id="wish-list"></div></div>
+    <div class="modal-sec" style="display:flex;flex-direction:column;gap:6px">
+      <input id="wish-name" type="text" lang="ko" autocomplete="off" placeholder="물건 이름" maxlength="30" style="width:100%;background:#fff;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;padding:8px 10px;outline:none;font-family:'Noto Sans KR',sans-serif;-webkit-appearance:none">
+      <div style="display:flex;gap:6px;align-items:center">
+        <input id="wish-price" type="number" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="가격 (원)" oninput="hint('wish-price','wish-price-hint')" onkeydown="if(event.key==='Enter')addWish()" style="flex:1;min-width:0;background:#fff;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;padding:8px 10px;outline:none;font-family:'Noto Sans KR',sans-serif;-webkit-appearance:none">
+        <button class="btn-submit" style="width:auto;padding:9px 16px" onclick="addWish()">추가</button>
+      </div>
+      <div class="amount-hint" id="wish-price-hint" style="font-size:11px;color:var(--gold2);min-height:14px"></div>
+    </div>
+    <button class="modal-close" onclick="closeModal('wishModal')">닫기</button>
   </div>
 </div>
 
@@ -917,7 +970,7 @@ h1{font-size:36px;color:#888;font-weight:400;letter-spacing:.01em;pointer-events
 
 <script>
 // ── 상태 ──
-const state={currentBalance:0,cashflow:[],loans:[],assets:[],assetGoals:{assetGoal:0,dividendGoal:0},fixed:[],paidLog:[]};
+const state={currentBalance:0,cashflow:[],loans:[],assets:[],assetGoals:{assetGoal:0,dividendGoal:0},fixed:[],paidLog:[],wishes:[],wishOn:true};
 const sv={title:'저축 목표',goal:0,saved:0,log:[]};
 let lt={days:{},winAmt:1000,chargeAmt:10000};
 let ltViewYear=0,ltViewMonth=0;
@@ -986,7 +1039,7 @@ const hint=(i,h)=>{const r=document.getElementById(i).value;const v=parseFloat(r
 
 // ── 저장/불러오기 ──
 async function save(){
-  const data=JSON.stringify({cashflow:state.cashflow,loans:state.loans,fixed:state.fixed,assets:state.assets,assetGoals:state.assetGoals,currentBalance:state.currentBalance,paidLog:state.paidLog,sv:{title:sv.title,goal:sv.goal,saved:sv.saved,log:sv.log},quickBtns,lt});
+  const data=JSON.stringify({cashflow:state.cashflow,loans:state.loans,fixed:state.fixed,assets:state.assets,assetGoals:state.assetGoals,currentBalance:state.currentBalance,paidLog:state.paidLog,wishes:state.wishes,wishOn:state.wishOn,sv:{title:sv.title,goal:sv.goal,saved:sv.saved,log:sv.log},quickBtns,lt});
   try{if(window.storage)await window.storage.set('cf_data',data);else localStorage.setItem('cf_data',data);}
   catch(e){try{localStorage.setItem('cf_data',data);}catch(e2){}}
 }
@@ -1004,6 +1057,8 @@ async function load(){
     if(p.assets)state.assets=p.assets;
     if(p.assetGoals)state.assetGoals=p.assetGoals;
     if(p.currentBalance)state.currentBalance=p.currentBalance;
+    if(Array.isArray(p.wishes))state.wishes=p.wishes;
+    if(typeof p.wishOn==='boolean')state.wishOn=p.wishOn;
     if(p.sv){sv.title=p.sv.title;sv.goal=p.sv.goal;sv.saved=p.sv.saved;sv.log=p.sv.log||[];}
     if(p.quickBtns)quickBtns=p.quickBtns;
     if(p.lt){if(p.lt.days)lt.days=p.lt.days;if(p.lt.winAmt)lt.winAmt=p.lt.winAmt;if(p.lt.chargeAmt)lt.chargeAmt=p.lt.chargeAmt;}
@@ -1737,12 +1792,13 @@ function buildTimelineData(){
 
 function renderTimeline(){
   const el=document.getElementById('timeline-content');
-  if(!state.cashflow.length){el.innerHTML='';_tlRenderedMax='';return;}
+  if(!state.cashflow.length){_tlBm={};calcWishes();el.innerHTML=wishNowHtml();_tlRenderedMax='';return;}
   buildTimelineData();
+  calcWishes();
   const initMax=new Date(today.getFullYear(),today.getMonth()+36,1);
   const initMaxStr=initMax.getFullYear()+'-'+String(initMax.getMonth()+1).padStart(2,'0');
   _tlRenderedMax='';
-  el.innerHTML='';
+  el.innerHTML=wishNowHtml();
   renderTimelineChunk(initMaxStr);
   initTlInfiniteScroll();
   if(typeof currentTab!=='undefined'&&currentTab==='loan')renderLoans(); // 현금흐름 연동 상환 카드 갱신
@@ -1786,7 +1842,7 @@ function renderTimelineChunk(upToMk){
       });
       if(!cardHtml){return;}
       let dt=0;items.forEach(it=>{if(!it.pending)dt+=it.type==='income'?it.amount:-it.amount;});rb+=dt;
-      let dayHtml='<div class="timeline-day"><div class="tl-date-label'+(isToday?' today':'')+'" style="display:flex;align-items:center;justify-content:space-between">'+dateLabel+'<button onclick="openMoveDayModal(\''+dk+'\')" style="background:none;border:none;cursor:pointer;color:#bbb;padding:2px;display:flex;align-items:center;line-height:1;touch-action:auto">'+settingSvg+'</button></div><div class="tl-group">'+cardHtml+'<div class="day-balance-row"><span class="day-balance-label">잔고</span><span class="day-balance-val">'+fmt(rb)+'원</span></div></div></div>';
+      let dayHtml='<div class="timeline-day"><div class="tl-date-label'+(isToday?' today':'')+'" style="display:flex;align-items:center;justify-content:space-between">'+dateLabel+'<button onclick="openMoveDayModal(\''+dk+'\')" style="background:none;border:none;cursor:pointer;color:#bbb;padding:2px;display:flex;align-items:center;line-height:1;touch-action:auto">'+settingSvg+'</button></div><div class="tl-group">'+cardHtml+wishRowsHtml(dk)+'<div class="day-balance-row"><span class="day-balance-label">잔고</span><span class="day-balance-val">'+fmt(rb-wishSpent(dk))+'원</span></div></div></div>';
       html+=dayHtml;
     });
     html+='</div>';
@@ -1821,6 +1877,155 @@ function initTlInfiniteScroll(){
 }
 
 function renderTimeline_old(){}
+
+// ── 사고 싶은 물건: 구매 가능 시점 (누적) ──
+let _wishRes={},_wishByDate={},_wishNow=[],_wishEv=[];
+function calcWishes(){
+  _wishRes={};_wishByDate={};_wishNow=[];_wishEv=[];
+  const list=(state.wishes||[]).filter(w=>w.show&&w.price>0);
+  // 날짜별 잔고 (현금흐름 목록과 같은 방식)
+  const days=[{dk:'',bal:state.currentBalance}];
+  let rb=state.currentBalance;
+  Object.keys(_tlBm||{}).sort().forEach(mk=>{
+    Object.keys(_tlBm[mk]).sort().forEach(dk=>{
+      let dt=0;_tlBm[mk][dk].forEach(it=>{if(!it.pending)dt+=it.type==='income'?it.amount:-it.amount;});
+      rb+=dt;days.push({dk,bal:rb});
+    });
+  });
+  // 그 날 이후로 잔고가 가장 낮아지는 값 (사고 나서 마이너스 안 되게)
+  const sufMin=new Array(days.length);let mn=Infinity;
+  for(let i=days.length-1;i>=0;i--){mn=Math.min(mn,days[i].bal);sufMin[i]=mn;}
+  let cum=0,from=0,no=0;
+  list.forEach(w=>{
+    no++;cum+=w.price;
+    let found=-1;
+    if(from>=0)for(let i=from;i<days.length;i++){if(sufMin[i]>=cum){found=i;break;}}
+    if(found<0){_wishRes[w.id]={no,ok:false};from=-1;return;}
+    from=found;
+    const dk=days[found].dk;
+    const r={no,ok:true,dk,name:w.name,price:w.price,after:days[found].bal-cum};
+    _wishRes[w.id]=r;
+    _wishEv.push({dk,price:w.price});
+    if(!dk)_wishNow.push(r);else (_wishByDate[dk]=_wishByDate[dk]||[]).push(r);
+  });
+  renderWishBar();
+}
+function wishDateLabel(dk){
+  if(!dk||dk<=todayStr)return '지금';
+  const[y,m,d]=dk.split('-');
+  return (parseInt(y)!==today.getFullYear()?y.slice(2)+'년 ':'')+parseInt(m)+'월 '+parseInt(d)+'일';
+}
+function wishRowHtml(r){
+  return '<div class="wish-row"><span class="wish-nm">'+escWish(r.name)+'</span><span class="wish-pr">-'+fmt(r.price)+'원</span></div>';
+}
+function wishSpent(dk){ // dk까지 산 물건값 합계 (토글 켰을 때만)
+  if(!state.wishOn)return 0;let t=0;_wishEv.forEach(e=>{if(e.dk<=dk)t+=e.price;});return t;
+}
+function wishRowsHtml(dk){
+  if(!state.wishOn||!_wishByDate[dk])return '';
+  return _wishByDate[dk].map(wishRowHtml).join('');
+}
+function wishNowHtml(){
+  if(!state.wishOn||!_wishNow.length)return '';
+  return '<div class="timeline-day"><div class="tl-date-label today">지금 바로 구매 가능</div><div class="tl-group">'+_wishNow.map(wishRowHtml).join('')+'<div class="day-balance-row"><span class="day-balance-label">잔고</span><span class="day-balance-val">'+fmt(state.currentBalance-wishSpent(''))+'원</span></div></div></div>';
+}
+function escWish(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderWishBar(){
+  const tg=document.getElementById('wish-toggle');
+  if(tg)tg.classList.toggle('on',!!state.wishOn);
+}
+function toggleWish(){state.wishOn=!state.wishOn;save();renderTimeline();}
+function openWishSettings(){
+  document.getElementById('wish-name').value='';document.getElementById('wish-price').value='';document.getElementById('wish-price-hint').textContent='';
+  renderWishList();openModal('wishModal');wishDragInit();
+}
+function renderWishList(){
+  const el=document.getElementById('wish-list');const ws=state.wishes||[];
+  if(!ws.length){el.innerHTML='<div style="font-size:12px;color:var(--t2);text-align:center;padding:14px 0">아래에서 물건을 추가해줘</div>';return;}
+  const chk='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  el.innerHTML=ws.map((w,i)=>{
+    const r=_wishRes[w.id];
+    const res=!w.show?'<span style="color:var(--t3)">표시 안 함</span>':!(w.price>0)?'':r&&r.ok?wishDateLabel(r.dk)+' 구매 가능':'기간 내 불가';
+    return '<div class="wl-item" data-i="'+i+'"><span class="wl-hd">≡</span><button class="wl-chk'+(w.show?' on':'')+'" onclick="wishCheck('+i+')">'+(w.show?chk:'')+'</button><span class="wl-no">'+(i+1)+'</span><div class="wl-body"><input class="wl-nm" value="'+escWish(w.name)+'" maxlength="30" onchange="wishEdit('+i+',\'name\',this.value)"><input class="wl-pr" type="number" inputmode="numeric" pattern="[0-9]*" value="'+w.price+'" onchange="wishEdit('+i+',\'price\',this.value)" onfocus="this.select()"><div class="wl-res">'+fmt(w.price)+'원 · '+res+'</div></div><button class="wl-btn del" onclick="wishDel('+i+')">✕</button></div>';
+  }).join('');
+}
+function wishChanged(){save();renderTimeline();renderWishList();}
+function addWish(){
+  const n=document.getElementById('wish-name').value.trim();const p=parseInt(document.getElementById('wish-price').value)||0;
+  if(!n){document.getElementById('wish-name').focus();return;}
+  if(p<=0){document.getElementById('wish-price').focus();return;}
+  state.wishes.push({id:Date.now(),name:n,price:p,show:true});
+  document.getElementById('wish-name').value='';document.getElementById('wish-price').value='';document.getElementById('wish-price-hint').textContent='';
+  wishChanged();
+}
+function wishCheck(i){state.wishes[i].show=!state.wishes[i].show;wishChanged();}
+// ── 드래그 앤 드롭 (설정 목록 순서) ──
+let _wd=null;
+function wishDragInit(){
+  const list=document.getElementById('wish-list');
+  if(list._wdInit)return;list._wdInit=true;
+  list.addEventListener('pointerdown',e=>{
+    const it=e.target.closest('.wl-item');if(!it||_wd)return;
+    const onHandle=!!e.target.closest('.wl-hd');
+    if(!onHandle&&e.target.closest('input,button'))return;
+    const st={it,pid:e.pointerId,x0:e.clientX,y0:e.clientY,y:e.clientY,active:false,timer:null};
+    _wd=st;
+    if(onHandle){e.preventDefault();wishDragStart();}
+    else st.timer=setTimeout(()=>{if(_wd===st)wishDragStart();},300);
+  });
+  document.addEventListener('pointermove',e=>{
+    if(!_wd||e.pointerId!==_wd.pid)return;
+    _wd.y=e.clientY;
+    if(!_wd.active){if(Math.abs(e.clientX-_wd.x0)>8||Math.abs(e.clientY-_wd.y0)>8){clearTimeout(_wd.timer);_wd=null;}return;}
+    e.preventDefault();wishDragMove();
+  },{passive:false});
+  const end=e=>{if(!_wd||e.pointerId!==_wd.pid)return;clearTimeout(_wd.timer);if(_wd.active)wishDragEnd();else _wd=null;};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+  document.addEventListener('touchmove',e=>{if(_wd&&_wd.active)e.preventDefault();},{passive:false});
+}
+function wishDragStart(){
+  const d=_wd,list=document.getElementById('wish-list');
+  d.active=true;d.sc=list.parentElement;d.sc0=d.sc.scrollTop;
+  d.items=[...list.querySelectorAll('.wl-item')];
+  d.from=d.items.indexOf(d.it);d.to=d.from;
+  d.mids=d.items.map(el=>{const r=el.getBoundingClientRect();return r.top+r.height/2+d.sc.scrollTop;});
+  d.h=d.it.getBoundingClientRect().height;
+  d.items.forEach(el=>{if(el!==d.it)el.style.transition='transform .2s ease-out';});
+  d.it.classList.add('wl-drag');
+  document.body.classList.add('wl-dragging');
+  const loop=()=>{if(!_wd||!_wd.active)return;
+    const r=d.sc.getBoundingClientRect(),edge=40;let v=0;
+    if(d.y<r.top+edge)v=-Math.ceil((r.top+edge-d.y)/4);else if(d.y>r.bottom-edge)v=Math.ceil((d.y-r.bottom+edge)/4);
+    if(v){const b=d.sc.scrollTop;d.sc.scrollTop+=v;if(d.sc.scrollTop!==b)wishDragMove();}
+    d.raf=requestAnimationFrame(loop);};
+  d.raf=requestAnimationFrame(loop);
+}
+function wishDragMove(){
+  const d=_wd;const dy=d.y-d.y0+(d.sc.scrollTop-d.sc0);
+  d.it.style.transform='translateY('+dy+'px) scale(1.02)';
+  const c=d.mids[d.from]+dy;let to=d.from;
+  for(let i=0;i<d.mids.length;i++){if(i<d.from&&c<d.mids[i]){to=i;break;}if(i>d.from&&c>d.mids[i])to=i;}
+  d.to=to;
+  d.items.forEach((el,i)=>{if(el===d.it)return;let t=0;if(d.from<to&&i>d.from&&i<=to)t=-d.h;else if(d.from>to&&i>=to&&i<d.from)t=d.h;el.style.transform=t?'translateY('+t+'px)':'';});
+}
+function wishDragEnd(){
+  const d=_wd;cancelAnimationFrame(d.raf);d.active=false;
+  d.it.style.transition='transform .2s ease-out,opacity .2s,box-shadow .2s';
+  d.it.style.transform='translateY('+(d.mids[d.to]-d.mids[d.from])+'px)';
+  d.it.classList.remove('wl-drag');
+  setTimeout(()=>{
+    document.body.classList.remove('wl-dragging');_wd=null;
+    if(d.to!==d.from){const[m]=state.wishes.splice(d.from,1);state.wishes.splice(d.to,0,m);wishChanged();}
+    else renderWishList();
+  },200);
+}
+
+function wishEdit(i,k,v){
+  if(k==='name'){v=v.trim();if(!v){renderWishList();return;}state.wishes[i].name=v;}
+  else{v=parseInt(v)||0;if(v<=0){renderWishList();return;}state.wishes[i].price=v;}
+  wishChanged();
+}
+function wishDel(i){const w=state.wishes[i];appConfirm('물건 삭제','"'+w.name+'"을(를) 목록에서 삭제할까?','삭제',()=>{state.wishes.splice(i,1);wishChanged();},true);}
 
 function initCfSwipe(){
   document.querySelectorAll('.cf-card').forEach(card=>{
@@ -2302,8 +2507,8 @@ function initLtSwipe(){
 }
 function confirmLtRowDelete(){if(_ltDeleteDk&&lt.days[_ltDeleteDk]){delete lt.days[_ltDeleteDk];_ltDeleteDk=null;closeModal('ltRowDeleteModal');renderLottery();save();}}
 
-function exportData(){const data=JSON.stringify({cashflow:state.cashflow,paidLog:state.paidLog,loans:state.loans,fixed:state.fixed,currentBalance:state.currentBalance,sv:{title:sv.title,goal:sv.goal,saved:sv.saved,log:sv.log},quickBtns,lt},null,2);const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='cashflow.json';a.click();URL.revokeObjectURL(url);}
-function importData(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{try{const p=JSON.parse(ev.target.result);if(p.cashflow)state.cashflow=p.cashflow;if(p.paidLog)state.paidLog=p.paidLog;if(p.loans)state.loans=p.loans;if(p.fixed)state.fixed=p.fixed;if(p.currentBalance)state.currentBalance=p.currentBalance;if(p.sv){sv.title=p.sv.title;sv.goal=p.sv.goal;sv.saved=p.sv.saved;sv.log=p.sv.log||[];}if(p.quickBtns)quickBtns=p.quickBtns;if(p.lt){if(p.lt.days)lt.days=p.lt.days;if(p.lt.winAmt)lt.winAmt=p.lt.winAmt;if(p.lt.chargeAmt)lt.chargeAmt=p.lt.chargeAmt;}renderTimeline();renderLoans();renderSaving();updateHeaderBalance();save();document.getElementById('dataModal').style.display='none';alert('가져오기 완료!');}catch(err){alert('파일을 읽을 수 없어요.');}};reader.readAsText(file);}
+function exportData(){const data=JSON.stringify({cashflow:state.cashflow,paidLog:state.paidLog,loans:state.loans,fixed:state.fixed,currentBalance:state.currentBalance,wishes:state.wishes,wishOn:state.wishOn,sv:{title:sv.title,goal:sv.goal,saved:sv.saved,log:sv.log},quickBtns,lt},null,2);const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='cashflow.json';a.click();URL.revokeObjectURL(url);}
+function importData(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{try{const p=JSON.parse(ev.target.result);if(p.cashflow)state.cashflow=p.cashflow;if(p.paidLog)state.paidLog=p.paidLog;if(p.loans)state.loans=p.loans;if(p.fixed)state.fixed=p.fixed;if(p.currentBalance)state.currentBalance=p.currentBalance;if(Array.isArray(p.wishes))state.wishes=p.wishes;if(typeof p.wishOn==='boolean')state.wishOn=p.wishOn;if(p.sv){sv.title=p.sv.title;sv.goal=p.sv.goal;sv.saved=p.sv.saved;sv.log=p.sv.log||[];}if(p.quickBtns)quickBtns=p.quickBtns;if(p.lt){if(p.lt.days)lt.days=p.lt.days;if(p.lt.winAmt)lt.winAmt=p.lt.winAmt;if(p.lt.chargeAmt)lt.chargeAmt=p.lt.chargeAmt;}renderTimeline();renderLoans();renderSaving();updateHeaderBalance();save();document.getElementById('dataModal').style.display='none';alert('가져오기 완료!');}catch(err){alert('파일을 읽을 수 없어요.');}};reader.readAsText(file);}
 
 // ── 자동 정산 ──
 function autoSettle(){
@@ -3222,6 +3427,7 @@ function _applySampleData(){
   const R=(o)=>Object.assign({id:id++,repeat:true,repeatType:'monthly',repeatUntil:'',repeatDows:[],repeatDom:null,prepend:false,pending:false,monthEnd:false,memo:''},o);
   const N=(o)=>Object.assign({id:id++,repeat:false,prepend:false,pending:false,monthEnd:false,memo:''},o);
   state.currentBalance=1500000;
+  const wb=Date.now();state.wishes=[{id:wb+1,name:'에어팟 4',price:250000,show:true},{id:wb+2,name:'무선 청소기',price:300000,show:true},{id:wb+3,name:'운동화',price:129000,show:true},{id:wb+4,name:'블루투스 스피커',price:89000,show:true},{id:wb+5,name:'전동 칫솔',price:59000,show:true}];state.wishOn=true;
   state.cashflow=[
     R({type:'income',name:'월급',amount:2100000,date:nextDay(25),prepend:true}),
     R({type:'expense',name:'월세',amount:500000,date:nextDay(1)}),
