@@ -343,6 +343,11 @@ h1{font-size:36px;color:#888;font-weight:400;letter-spacing:.01em;pointer-events
 .wish-pr small{display:block;font-size:9px;font-weight:600;color:var(--t2)}
 .wl-item{position:relative;overflow:hidden;border-bottom:1px solid var(--bd);background:var(--s2);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .wl-item.wl-drag{opacity:.5;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18);border-radius:8px;transition:none!important;overflow:visible}
+.wl-sep{display:flex;align-items:center;gap:6px;padding:7px 2px 3px;font-size:10px;font-weight:700;color:#6b4fd6;transition:opacity .15s}
+.wl-sep::before,.wl-sep::after{content:'';flex:1;height:1px;background:#d9d0fb}
+.wl-sep:first-child{padding-top:4px}
+body.wl-dragging .wl-sep{opacity:.25}
+.wl-item.wl-off .wl-row{opacity:.45}
 .wl-row{display:flex;align-items:center;gap:5px;padding:3px 2px 3px 4px;background:var(--s2);position:relative;z-index:1;touch-action:pan-y;will-change:transform}
 .wl-del{position:absolute;top:0;right:0;bottom:0;left:0;background:var(--red);display:flex;justify-content:flex-end;opacity:0;transition:opacity .1s}
 .wl-item.wl-open .wl-del,.wl-item.wl-full .wl-del{opacity:1}
@@ -1979,9 +1984,15 @@ function renderWishList(){
   const chk='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
   const trash='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
   _wsOpen=null;
+  let lastKey=null;
   el.innerHTML=ws.map((w,i)=>{
+    let sep='';
+    if(w.show&&w.price>0){
+      const r=_wishRes[w.id];const key=r&&r.ok?(r.dk&&r.dk>todayStr?r.dk:'now'):'none';
+      if(key!==lastKey){lastKey=key;sep='<div class="wl-sep"><span>'+(key==='now'?'지금':key==='none'?'기간 내 불가':wishDateLabel(key))+'</span></div>';}
+    }
     const r=_wishRes[w.id];
-    return '<div class="wl-item" data-i="'+i+'"><div class="wl-del"><button onclick="wishDelAsk('+i+')">'+trash+'<span>삭제</span></button></div><div class="wl-row"><button class="wl-chk'+(w.show?' on':'')+'" onclick="wishCheck('+i+')">'+(w.show?chk:'')+'</button><div class="wl-body"><input class="wl-nm" data-i="'+i+'" data-f="n" value="'+escWish(w.name)+'" maxlength="30" enterkeyhint="next" onkeydown="wishRowKey(event,this)" onchange="wishEdit('+i+',\'name\',this.value)"><input class="wl-pr" data-i="'+i+'" data-f="p" type="text" inputmode="numeric" value="₩ '+fmt(w.price)+'" enterkeyhint="next" onkeydown="wishRowKey(event,this)" onfocus="wlPrFocus(this)" onblur="wlPrBlur(this)"></div><span class="wl-hd">≡</span></div></div>';
+    return sep+'<div class="wl-item'+(w.show?'':' wl-off')+'" data-i="'+i+'"><div class="wl-del"><button onclick="wishDelAsk('+i+')">'+trash+'<span>삭제</span></button></div><div class="wl-row"><button class="wl-chk'+(w.show?' on':'')+'" onclick="wishCheck('+i+')">'+(w.show?chk:'')+'</button><div class="wl-body"><input class="wl-nm" data-i="'+i+'" data-f="n" value="'+escWish(w.name)+'" maxlength="30" enterkeyhint="next" onkeydown="wishRowKey(event,this)" onchange="wishEdit('+i+',\'name\',this.value)"><input class="wl-pr" data-i="'+i+'" data-f="p" type="text" inputmode="numeric" value="₩ '+fmt(w.price)+'" enterkeyhint="next" onkeydown="wishRowKey(event,this)" onfocus="wlPrFocus(this)" onblur="wlPrBlur(this)"></div><span class="wl-hd">≡</span></div></div>';
   }).join('');
 }
 function wishChanged(){save();renderTimeline();renderWishList();}
