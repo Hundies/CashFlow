@@ -367,7 +367,7 @@ body.wl-dragging,body.wl-dragging *{-webkit-user-select:none!important;user-sele
 <div class="header">
   <div class="header-row">
     <div style="display:flex;align-items:center;gap:0px">
-      <button onclick="openModal('menuModal')" style="background:none;border:none;font-size:30px;color:#555;cursor:pointer;width:20px;height:36px;display:flex;align-items:center;justify-content:center;touch-action:auto;flex-shrink:0;font-weight:900;letter-spacing:-1px;padding:0;margin-right:4px">⋮</button>
+      <button onclick="renderWishBar();openModal('menuModal')" style="background:none;border:none;font-size:30px;color:#555;cursor:pointer;width:20px;height:36px;display:flex;align-items:center;justify-content:center;touch-action:auto;flex-shrink:0;font-weight:900;letter-spacing:-1px;padding:0;margin-right:4px">⋮</button>
       <h1>Cash Flow</h1>
     </div>
     <button class="balance-btn" onclick="openBalanceEdit()" id="balanceBtn">
@@ -1949,6 +1949,8 @@ function renderWishBar(){
   const tg=document.getElementById('wish-toggle');
   if(tg)tg.classList.toggle('on',!!state.wishOn);
 }
+document.addEventListener('DOMContentLoaded',()=>renderWishBar());
+window.addEventListener('load',()=>renderWishBar());
 function toggleWish(){state.wishOn=!state.wishOn;save();renderTimeline();}
 function openWishSettings(){
   renderWishList();openModal('wishModal');wishDragInit();
