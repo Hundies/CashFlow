@@ -335,6 +335,7 @@ h1{font-size:36px;color:#888;font-weight:400;letter-spacing:.01em;pointer-events
 .wish-ic:active{opacity:.7}
 .wish-row{display:flex;align-items:center;gap:7px;padding:5px 8px;min-height:26px;box-sizing:border-box;background:#f1ecff}
 .timeline-day.wish-day,.tl-group.wish-group{display:block}
+.wish-dot{width:6px;height:6px;border-radius:50%;background:#8b6cf0;flex-shrink:0}
 #page-cashflow{padding-top:2px}
 .wish-tag{font-size:9px;font-weight:700;color:#fff;background:#8b6cf0;border-radius:4px;padding:1px 5px;flex-shrink:0}
 .wish-nm{flex:1;min-width:0;font-size:11px;font-weight:600;color:#4a3699;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1917,7 +1918,7 @@ function wishDateLabel(dk){
   return (parseInt(y)!==today.getFullYear()?y.slice(2)+'년 ':'')+parseInt(m)+'월 '+parseInt(d)+'일';
 }
 function wishRowHtml(r){
-  return '<div class="wish-row"><span class="wish-nm">'+escWish(r.name)+'</span><span class="wish-pr">-'+fmt(r.price)+'원</span></div>';
+  return '<div class="wish-row"><span class="wish-dot"></span><span class="wish-nm">'+escWish(r.name)+'</span><span class="wish-pr">-'+fmt(r.price)+'원</span></div>';
 }
 function wishSpent(dk){ // dk까지 산 물건값 합계 (토글 켰을 때만)
   if(!state.wishOn)return 0;let t=0;_wishEv.forEach(e=>{if(e.dk<=dk)t+=e.price;});return t;
