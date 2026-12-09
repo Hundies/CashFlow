@@ -341,8 +341,13 @@ h1{font-size:36px;color:#888;font-weight:400;letter-spacing:.01em;pointer-events
 .wish-nm{flex:1;min-width:0;font-size:11px;font-weight:600;color:#4a3699;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wish-pr{font-size:11px;font-weight:600;color:#6b4fd6;flex-shrink:0;text-align:right;line-height:1.2}
 .wish-pr small{display:block;font-size:9px;font-weight:600;color:var(--t2)}
-.wl-item{display:flex;align-items:center;gap:5px;padding:3px 2px;border-bottom:1px solid var(--bd);background:var(--s2);position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.wl-item.wl-drag{opacity:.5;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18);border-radius:8px;transition:none!important}
+.wl-item{position:relative;overflow:hidden;border-bottom:1px solid var(--bd);background:var(--s2);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wl-item.wl-drag{opacity:.5;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18);border-radius:8px;transition:none!important;overflow:visible}
+.wl-row{display:flex;align-items:center;gap:5px;padding:3px 2px 3px 4px;background:var(--s2);position:relative;z-index:1;touch-action:pan-y;will-change:transform}
+.wl-del{position:absolute;top:0;right:0;bottom:0;left:0;background:var(--red);display:flex;justify-content:flex-end;opacity:0;transition:opacity .1s}
+.wl-item.wl-open .wl-del,.wl-item.wl-full .wl-del{opacity:1}
+.wl-del button{width:72px;height:100%;border:none;background:none;color:#fff;font-size:10px;font-weight:700;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:0;transition:width .2s ease-out,transform .15s}
+.wl-item.wl-full .wl-del button{width:100%;transform:scale(1.08)}
 .wl-hd{font-size:18px;color:#bbb;width:18px;text-align:center;flex-shrink:0;cursor:grab;touch-action:none;line-height:1}
 body.wl-dragging,body.wl-dragging *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing}
 .wl-item:last-child{border-bottom:none}
@@ -353,7 +358,7 @@ body.wl-dragging,body.wl-dragging *{-webkit-user-select:none!important;user-sele
 .wl-body input{width:100%;background:#fff;border:1.5px solid var(--bd);border-radius:6px;outline:none;font-family:'Noto Sans KR',sans-serif;color:var(--text);padding:3px 6px;margin:0;box-sizing:border-box;height:26px;-webkit-appearance:none;-webkit-user-select:text;user-select:text;transition:border-color .15s}
 .wl-body input:focus{border-color:var(--gold)}
 .wl-nm{font-size:12px;font-weight:700;flex:1;min-width:0}
-.wl-pr{font-size:12px;font-weight:600;width:88px!important;flex-shrink:0;text-align:right}
+.wl-pr{font-size:12px;font-weight:600;width:98px!important;flex-shrink:0;text-align:right}
 .wl-res{font-size:10px;color:#6b4fd6;font-weight:700}
 .wl-btn{width:22px;height:26px;border:none;border-radius:7px;background:#fff;color:var(--t2);font-size:12px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0}
 .wl-btn:disabled{opacity:.3}
@@ -697,13 +702,13 @@ body.wl-dragging,body.wl-dragging *{-webkit-user-select:none!important;user-sele
 </div>
 
 <!-- 공용 확인 -->
-<div class="modal-ov" id="appConfirmModal" style="z-index:900" onclick="if(event.target===this)closeModal('appConfirmModal')">
+<div class="modal-ov" id="appConfirmModal" style="z-index:900" onclick="if(event.target===this)appConfirmCancel()">
   <div class="modal-box">
     <div class="modal-title" id="appConfirmTitle">확인</div>
     <div style="padding:12px 16px 14px">
       <div id="appConfirmMsg" style="font-size:13px;color:var(--t2);line-height:1.6;white-space:pre-line;margin-bottom:12px"></div>
       <button class="mbtn" id="appConfirmOk" style="background:var(--gold);color:#fff;margin:0 0 6px;width:100%">확인</button>
-      <button class="mbtn" style="background:var(--s2);color:var(--t2);border:1.5px solid var(--bd);margin:0;width:100%" onclick="closeModal('appConfirmModal')">취소</button>
+      <button class="mbtn" style="background:var(--s2);color:var(--t2);border:1.5px solid var(--bd);margin:0;width:100%" onclick="appConfirmCancel()">취소</button>
     </div>
   </div>
 </div>
@@ -1953,7 +1958,7 @@ document.addEventListener('DOMContentLoaded',()=>renderWishBar());
 window.addEventListener('load',()=>renderWishBar());
 function toggleWish(){state.wishOn=!state.wishOn;save();renderTimeline();}
 function openWishSettings(){
-  renderWishList();openModal('wishModal');wishDragInit();
+  renderWishList();openModal('wishModal');wishDragInit();wishSwipeInit();
 }
 function openWishAdd(){
   document.getElementById('wish-name').value='';document.getElementById('wish-price').value='';document.getElementById('wish-price-hint').textContent='';document.getElementById('wish-bulk').value='';
@@ -1972,9 +1977,11 @@ function renderWishList(){
   setTimeout(()=>{if(!keep)return;const t=document.querySelector('#wish-list input[data-i="'+keep.i+'"][data-f="'+keep.f+'"]');if(t&&document.activeElement!==t)t.focus();},0);
   if(!ws.length){el.innerHTML='<div style="font-size:12px;color:var(--t2);text-align:center;padding:14px 0">아래에서 물건을 추가해줘</div>';return;}
   const chk='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+  const trash='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+  _wsOpen=null;
   el.innerHTML=ws.map((w,i)=>{
     const r=_wishRes[w.id];
-    return '<div class="wl-item" data-i="'+i+'"><span class="wl-hd">≡</span><button class="wl-chk'+(w.show?' on':'')+'" onclick="wishCheck('+i+')">'+(w.show?chk:'')+'</button><div class="wl-body"><input class="wl-nm" data-i="'+i+'" data-f="n" value="'+escWish(w.name)+'" maxlength="30" enterkeyhint="next" onkeydown="wishRowKey(event,this)" onchange="wishEdit('+i+',\'name\',this.value)"><input class="wl-pr" data-i="'+i+'" data-f="p" type="number" inputmode="numeric" pattern="[0-9]*" value="'+w.price+'" enterkeyhint="next" onkeydown="wishRowKey(event,this)" onchange="wishEdit('+i+',\'price\',this.value)" onfocus="this.select()"></div><button class="wl-btn del" onclick="wishDel('+i+')">✕</button></div>';
+    return '<div class="wl-item" data-i="'+i+'"><div class="wl-del"><button onclick="wishDelAsk('+i+')">'+trash+'<span>삭제</span></button></div><div class="wl-row"><button class="wl-chk'+(w.show?' on':'')+'" onclick="wishCheck('+i+')">'+(w.show?chk:'')+'</button><div class="wl-body"><input class="wl-nm" data-i="'+i+'" data-f="n" value="'+escWish(w.name)+'" maxlength="30" enterkeyhint="next" onkeydown="wishRowKey(event,this)" onchange="wishEdit('+i+',\'name\',this.value)"><input class="wl-pr" data-i="'+i+'" data-f="p" type="text" inputmode="numeric" value="₩ '+fmt(w.price)+'" enterkeyhint="next" onkeydown="wishRowKey(event,this)" onfocus="wlPrFocus(this)" onblur="wlPrBlur(this)"></div><span class="wl-hd">≡</span></div></div>';
   }).join('');
 }
 function wishChanged(){save();renderTimeline();renderWishList();}
@@ -2008,6 +2015,78 @@ function addWish(){
   document.getElementById('wish-name').focus();
 }
 function wishCheck(i){state.wishes[i].show=!state.wishes[i].show;wishChanged();}
+// ── 슬라이드 삭제 (설정 목록) ──
+let _ws=null,_wsOpen=null;
+const WS_BTN=72;
+function wishSwipeClose(item,anim){
+  if(!item)return;const row=item.querySelector('.wl-row');if(!row)return;
+  row.style.transition=anim===false?'none':'transform .2s ease-out';row.style.transform='';
+  item.classList.remove('wl-open','wl-full');if(_wsOpen===item)_wsOpen=null;
+}
+function wishSwipeInit(){
+  const list=document.getElementById('wish-list');
+  if(list._wsInit)return;list._wsInit=true;
+  list.addEventListener('pointerdown',e=>{
+    if(_wsOpen&&!e.target.closest('.wl-del')&&e.target.closest('.wl-item')!==_wsOpen)wishSwipeClose(_wsOpen);
+    const item=e.target.closest('.wl-item');if(!item||e.target.closest('.wl-hd,.wl-del'))return;
+    const row=item.querySelector('.wl-row');
+    _ws={item,row,pid:e.pointerId,x0:e.clientX,y0:e.clientY,mode:null,base:item===_wsOpen?-WS_BTN:0,x:0,w:item.getBoundingClientRect().width};
+  });
+  document.addEventListener('pointerdown',e=>{if(_wsOpen&&!e.target.closest('#wish-list'))wishSwipeClose(_wsOpen);},true);
+  document.addEventListener('pointermove',e=>{
+    const s=_ws;if(!s||e.pointerId!==s.pid)return;
+    const dx=e.clientX-s.x0,dy=e.clientY-s.y0;
+    if(!s.mode){
+      if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){
+        s.mode='swipe';
+        if(typeof _wd!=='undefined'&&_wd&&!_wd.active){clearTimeout(_wd.timer);_wd=null;}
+        if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#wish-list'))document.activeElement.blur();
+        if(_wsOpen&&_wsOpen!==s.item)wishSwipeClose(_wsOpen);
+        s.row.style.transition='none';
+      }else if(Math.abs(dy)>10){_ws=null;return;}
+      else return;
+    }
+    e.preventDefault();
+    let x=Math.min(0,Math.max(-s.w,s.base+dx));s.x=x;
+    s.row.style.transform='translateX('+x+'px)';
+    s.item.classList.toggle('wl-full',-x>s.w*0.5);
+    s.item.classList.toggle('wl-open',-x>4);
+  },{passive:false});
+  const end=e=>{
+    const s=_ws;if(!s||e.pointerId!==s.pid)return;_ws=null;
+    if(s.mode!=='swipe')return;
+    s.item._swiped=Date.now();
+    setTimeout(()=>{const a=document.activeElement;if(a&&a.closest&&a.closest('#wish-list'))a.blur();},0);
+    s.row.style.transition='transform .2s ease-out';
+    if(-s.x>s.w*0.5){
+      s.row.style.transform='translateX('+(-s.w)+'px)';_wsOpen=s.item;
+      wishDelAsk(+s.item.dataset.i);
+    }else if(-s.x>36){
+      s.row.style.transform='translateX('+(-WS_BTN)+'px)';s.item.classList.add('wl-open');s.item.classList.remove('wl-full');_wsOpen=s.item;
+    }else wishSwipeClose(s.item);
+  };
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+  document.addEventListener('touchmove',e=>{if(_ws&&_ws.mode==='swipe')e.preventDefault();},{passive:false});
+  list.addEventListener('click',e=>{const it=e.target.closest('.wl-item');if(it&&!e.target.closest('.wl-del')&&it._swiped&&Date.now()-it._swiped<350){e.preventDefault();e.stopPropagation();}},true);
+}
+function wishDelAsk(i){
+  const w=state.wishes[i];if(!w)return;
+  const item=document.querySelector('#wish-list .wl-item[data-i="'+i+'"]');
+  if(item){item.classList.add('wl-full');const row=item.querySelector('.wl-row');row.style.transition='transform .2s ease-out';row.style.transform='translateX('+(-item.getBoundingClientRect().width)+'px)';}
+  appConfirm('삭제할까?','"'+w.name+'"을(를) 목록에서 삭제할까?','삭제',()=>{
+    _wsOpen=null;
+    if(!item){state.wishes.splice(i,1);wishChanged();return;}
+    item.style.height=item.getBoundingClientRect().height+'px';item.offsetHeight;
+    item.style.transition='height .2s ease-out';item.style.height='0px';item.style.borderBottomWidth='0';
+    setTimeout(()=>{state.wishes.splice(i,1);wishChanged();},210);
+  },true,()=>{wishSwipeClose(item);});
+}
+function wlPrFocus(inp){const w=state.wishes[+inp.dataset.i];if(!w)return;inp.value=String(w.price);setTimeout(()=>{try{inp.select();}catch(_){}} ,0);}
+function wlPrBlur(inp){
+  const i=+inp.dataset.i,w=state.wishes[i];if(!w)return;
+  const v=parseInt(String(inp.value).replace(/[^0-9]/g,''))||0;
+  if(v>0&&v!==w.price)wishEdit(i,'price',v);else inp.value='₩ '+fmt(w.price);
+}
 // ── 드래그 앤 드롭 (설정 목록 순서) ──
 let _wd=null;
 function wishDragInit(){
@@ -2016,7 +2095,8 @@ function wishDragInit(){
   list.addEventListener('pointerdown',e=>{
     const it=e.target.closest('.wl-item');if(!it||_wd)return;
     const onHandle=!!e.target.closest('.wl-hd');
-    if(!onHandle&&e.target.closest('input,button'))return;
+    if(!onHandle&&e.target.closest('input,button,.wl-del'))return;
+    if(it.classList.contains('wl-open'))return;
     const st={it,pid:e.pointerId,x0:e.clientX,y0:e.clientY,y:e.clientY,active:false,timer:null};
     _wd=st;
     if(onHandle){e.preventDefault();wishDragStart();}
@@ -3453,12 +3533,15 @@ function deleteFixed(){
 }
 
 // ── 공용 확인창/알림 (미리보기 등 브라우저 기본 팝업이 막힌 환경에서도 동작) ──
-function appConfirm(title,msg,okLabel,onOk,danger){
+let _acCancel=null;
+function appConfirmCancel(){closeModal('appConfirmModal');const f=_acCancel;_acCancel=null;if(f)f();}
+function appConfirm(title,msg,okLabel,onOk,danger,onCancel){
+  _acCancel=onCancel||null;
   document.getElementById('appConfirmTitle').textContent=title;
   document.getElementById('appConfirmMsg').textContent=msg;
   const ok=document.getElementById('appConfirmOk');
   ok.textContent=okLabel||'확인';ok.style.background=danger?'var(--red)':'var(--gold)';
-  ok.onclick=()=>{closeModal('appConfirmModal');onOk();};
+  ok.onclick=()=>{_acCancel=null;closeModal('appConfirmModal');onOk();};
   openModal('appConfirmModal');
 }
 let _toastT=null;
