@@ -341,23 +341,25 @@ h1{font-size:36px;color:#888;font-weight:400;letter-spacing:.01em;pointer-events
 .wish-nm{flex:1;min-width:0;font-size:11px;font-weight:600;color:#4a3699;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wish-pr{font-size:11px;font-weight:600;color:#6b4fd6;flex-shrink:0;text-align:right;line-height:1.2}
 .wish-pr small{display:block;font-size:9px;font-weight:600;color:var(--t2)}
-.wl-item{display:flex;align-items:center;gap:6px;padding:7px 4px;border-bottom:1px solid var(--bd);background:var(--s2);position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wl-item{display:flex;align-items:center;gap:5px;padding:3px 2px;border-bottom:1px solid var(--bd);background:var(--s2);position:relative;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .wl-item.wl-drag{opacity:.5;z-index:5;box-shadow:0 6px 18px rgba(0,0,0,.18);border-radius:8px;transition:none!important}
 .wl-hd{font-size:18px;color:#bbb;width:18px;text-align:center;flex-shrink:0;cursor:grab;touch-action:none;line-height:1}
 body.wl-dragging,body.wl-dragging *{-webkit-user-select:none!important;user-select:none!important;cursor:grabbing}
 .wl-item:last-child{border-bottom:none}
-.wl-chk{width:22px;height:22px;border-radius:6px;border:1.5px solid var(--bd);background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;color:#fff}
+.wl-chk{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--bd);background:#fff;flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;color:#fff}
 .wl-chk.on{background:var(--gold);border-color:var(--gold)}
 .wl-no{font-size:12px;font-weight:800;color:var(--gold2);width:16px;text-align:center;flex-shrink:0}
-.wl-body{flex:1;min-width:0}
-.wl-body input{width:100%;background:#fff;border:1.5px solid var(--bd);border-radius:6px;outline:none;font-family:'Noto Sans KR',sans-serif;color:var(--text);padding:4px 7px;margin-bottom:3px;-webkit-appearance:none;-webkit-user-select:text;user-select:text;transition:border-color .15s}
+.wl-body{flex:1;min-width:0;display:flex;gap:4px}
+.wl-body input{width:100%;background:#fff;border:1.5px solid var(--bd);border-radius:6px;outline:none;font-family:'Noto Sans KR',sans-serif;color:var(--text);padding:3px 6px;margin:0;box-sizing:border-box;height:26px;-webkit-appearance:none;-webkit-user-select:text;user-select:text;transition:border-color .15s}
 .wl-body input:focus{border-color:var(--gold)}
-.wl-nm{font-size:13px;font-weight:700}
-.wl-pr{font-size:12px;font-weight:600}
+.wl-nm{font-size:12px;font-weight:700;flex:1;min-width:0}
+.wl-pr{font-size:12px;font-weight:600;width:88px!important;flex-shrink:0;text-align:right}
 .wl-res{font-size:10px;color:#6b4fd6;font-weight:700}
-.wl-btn{width:26px;height:26px;border:none;border-radius:7px;background:#fff;color:var(--t2);font-size:12px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0}
+.wl-btn{width:22px;height:26px;border:none;border-radius:7px;background:#fff;color:var(--t2);font-size:12px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;padding:0}
 .wl-btn:disabled{opacity:.3}
-.wl-btn.del{color:var(--red)}
+.wl-btn.del{color:var(--red);background:none}
+.wl-add{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:8px;border:none;background:#8b6cf0;color:#fff;font-size:20px;font-weight:600;line-height:1;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.wl-add:active{opacity:.7}
 </style>
 </head>
 <body style="background:#fff!important">
@@ -667,24 +669,30 @@ body.wl-dragging,body.wl-dragging *{-webkit-user-select:none!important;user-sele
 
 <!-- 사고 싶은 물건 설정 -->
 <div class="modal-ov" id="wishModal" onclick="if(event.target===this)closeModal('wishModal')">
-  <div class="modal-box" style="max-width:360px;width:92%;max-height:86vh;display:flex;flex-direction:column">
-    <div class="modal-title">사고 싶은 물건</div>
-    <div style="font-size:10px;color:var(--t2);text-align:center;padding:6px 12px 0">1번부터 사고 싶은 순서 · 체크한 물건만 목록에 표시 (앞 순서를 산 뒤 남은 돈으로 계산)</div>
-    <div class="modal-sec" style="overflow-y:auto;flex:1;padding:2px 10px"><div id="wish-list"></div></div>
+  <div class="modal-box" style="max-width:380px;width:94%;height:86vh;max-height:86vh;display:flex;flex-direction:column">
+    <div class="modal-title" style="position:relative">사고 싶은 물건<button class="wl-add" onclick="openWishAdd()" aria-label="물건 추가">+</button></div>
+    <div class="modal-sec" style="overflow-y:auto;flex:1;padding:0 8px"><div id="wish-list"></div></div>
+    <button class="modal-close" onclick="closeModal('wishModal')">닫기</button>
+  </div>
+</div>
+
+<div class="modal-ov" id="wishAddModal" style="z-index:700" onclick="if(event.target===this)closeModal('wishAddModal')">
+  <div class="modal-box" style="max-width:340px;width:92%">
+    <div class="modal-title">물건 추가</div>
     <div class="modal-sec" style="display:flex;flex-direction:column;gap:6px">
-      <input id="wish-name" type="text" lang="ko" autocomplete="off" placeholder="물건 이름" maxlength="30" enterkeyhint="next" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();document.getElementById('wish-price').focus();}" style="width:100%;background:#fff;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;padding:8px 10px;outline:none;font-family:'Noto Sans KR',sans-serif;-webkit-appearance:none">
+      <input id="wish-name" type="text" lang="ko" autocomplete="off" placeholder="물건 이름" maxlength="30" enterkeyhint="next" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();document.getElementById('wish-price').focus();}" style="width:100%;box-sizing:border-box;background:#fff;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;padding:8px 10px;outline:none;font-family:'Noto Sans KR',sans-serif;-webkit-appearance:none">
       <div style="display:flex;gap:6px;align-items:center">
         <input id="wish-price" type="number" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="가격 (원)" oninput="hint('wish-price','wish-price-hint')" enterkeyhint="next" onkeydown="if(event.key==='Enter'){event.preventDefault();wishPriceEnter();}" style="flex:1;min-width:0;background:#fff;border:1.5px solid var(--bd);border-radius:8px;font-size:13px;padding:8px 10px;outline:none;font-family:'Noto Sans KR',sans-serif;-webkit-appearance:none">
         <button class="btn-submit" style="width:auto;padding:9px 16px" onclick="addWish()">추가</button>
       </div>
       <div class="amount-hint" id="wish-price-hint" style="font-size:11px;color:var(--gold2);min-height:14px"></div>
-      <button onclick="var b=document.getElementById('wish-bulk-box');b.style.display=b.style.display==='none'?'flex':'none'" style="background:none;border:none;color:var(--t2);font-size:11px;font-weight:600;text-decoration:underline;cursor:pointer;padding:0;align-self:flex-start;font-family:inherit">한 번에 넣기</button>
-      <div id="wish-bulk-box" style="display:none;flex-direction:column;gap:6px">
-        <textarea id="wish-bulk" rows="5" placeholder="한 줄에 하나씩: 이름, 가격&#10;예) 에어팟, 250000" style="width:100%;background:#fff;border:1.5px solid var(--bd);border-radius:8px;font-size:12px;padding:8px 10px;outline:none;font-family:'Noto Sans KR',sans-serif;resize:vertical;-webkit-appearance:none;box-sizing:border-box"></textarea>
-        <button class="btn-submit" onclick="addWishBulk()">목록에 한꺼번에 추가</button>
-      </div>
     </div>
-    <button class="modal-close" onclick="closeModal('wishModal')">닫기</button>
+    <div class="modal-sec" style="display:flex;flex-direction:column;gap:6px">
+      <div style="font-size:12px;font-weight:700;color:var(--text)">한 번에 넣기</div>
+      <textarea id="wish-bulk" rows="6" placeholder="한 줄에 하나씩: 이름, 가격&#10;예) 에어팟, 250000" style="width:100%;background:#fff;border:1.5px solid var(--bd);border-radius:8px;font-size:12px;padding:8px 10px;outline:none;font-family:'Noto Sans KR',sans-serif;resize:vertical;-webkit-appearance:none;box-sizing:border-box"></textarea>
+      <button class="btn-submit" onclick="addWishBulk()">목록에 한꺼번에 추가</button>
+    </div>
+    <button class="modal-close" onclick="closeModal('wishAddModal')">닫기</button>
   </div>
 </div>
 
@@ -1943,8 +1951,11 @@ function renderWishBar(){
 }
 function toggleWish(){state.wishOn=!state.wishOn;save();renderTimeline();}
 function openWishSettings(){
-  document.getElementById('wish-name').value='';document.getElementById('wish-price').value='';document.getElementById('wish-price-hint').textContent='';
   renderWishList();openModal('wishModal');wishDragInit();
+}
+function openWishAdd(){
+  document.getElementById('wish-name').value='';document.getElementById('wish-price').value='';document.getElementById('wish-price-hint').textContent='';document.getElementById('wish-bulk').value='';
+  openModal('wishAddModal');setTimeout(()=>document.getElementById('wish-name').focus(),50);
 }
 let _wlRefocus=null;
 function wishRowKey(e,inp){
@@ -1961,8 +1972,7 @@ function renderWishList(){
   const chk='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
   el.innerHTML=ws.map((w,i)=>{
     const r=_wishRes[w.id];
-    const res=!w.show?'<span style="color:var(--t3)">표시 안 함</span>':!(w.price>0)?'':r&&r.ok?wishDateLabel(r.dk)+' 구매 가능':'기간 내 불가';
-    return '<div class="wl-item" data-i="'+i+'"><span class="wl-hd">≡</span><button class="wl-chk'+(w.show?' on':'')+'" onclick="wishCheck('+i+')">'+(w.show?chk:'')+'</button><span class="wl-no">'+(i+1)+'</span><div class="wl-body"><input class="wl-nm" data-i="'+i+'" data-f="n" value="'+escWish(w.name)+'" maxlength="30" enterkeyhint="next" onkeydown="wishRowKey(event,this)" onchange="wishEdit('+i+',\'name\',this.value)"><input class="wl-pr" data-i="'+i+'" data-f="p" type="number" inputmode="numeric" pattern="[0-9]*" value="'+w.price+'" enterkeyhint="next" onkeydown="wishRowKey(event,this)" onchange="wishEdit('+i+',\'price\',this.value)" onfocus="this.select()"><div class="wl-res">'+fmt(w.price)+'원 · '+res+'</div></div><button class="wl-btn del" onclick="wishDel('+i+')">✕</button></div>';
+    return '<div class="wl-item" data-i="'+i+'"><span class="wl-hd">≡</span><button class="wl-chk'+(w.show?' on':'')+'" onclick="wishCheck('+i+')">'+(w.show?chk:'')+'</button><div class="wl-body"><input class="wl-nm" data-i="'+i+'" data-f="n" value="'+escWish(w.name)+'" maxlength="30" enterkeyhint="next" onkeydown="wishRowKey(event,this)" onchange="wishEdit('+i+',\'name\',this.value)"><input class="wl-pr" data-i="'+i+'" data-f="p" type="number" inputmode="numeric" pattern="[0-9]*" value="'+w.price+'" enterkeyhint="next" onkeydown="wishRowKey(event,this)" onchange="wishEdit('+i+',\'price\',this.value)" onfocus="this.select()"></div><button class="wl-btn del" onclick="wishDel('+i+')">✕</button></div>';
   }).join('');
 }
 function wishChanged(){save();renderTimeline();renderWishList();}
@@ -1977,7 +1987,7 @@ function addWishBulk(){
     state.wishes.push({id:base+n,name,price,show:true});n++;
   });
   if(!n){appConfirm('한 번에 넣기','넣을 수 있는 줄이 없어. "이름, 가격" 형식으로 적어줘.','확인',()=>{});return;}
-  ta.value='';document.getElementById('wish-bulk-box').style.display='none';
+  ta.value='';closeModal('wishAddModal');
   wishChanged();
   if(bad)appConfirm('한 번에 넣기',n+'개 추가, '+bad+'줄은 형식이 안 맞아서 건너뛰었어.','확인',()=>{});
 }
@@ -1993,6 +2003,7 @@ function addWish(){
   state.wishes.push({id:Date.now(),name:n,price:p,show:true});
   document.getElementById('wish-name').value='';document.getElementById('wish-price').value='';document.getElementById('wish-price-hint').textContent='';
   wishChanged();
+  document.getElementById('wish-name').focus();
 }
 function wishCheck(i){state.wishes[i].show=!state.wishes[i].show;wishChanged();}
 // ── 드래그 앤 드롭 (설정 목록 순서) ──
