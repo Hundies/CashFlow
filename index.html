@@ -228,7 +228,7 @@ h1{font-size:36px;color:#888;font-weight:400;letter-spacing:.01em;pointer-events
 .imp-star{background:none;border:none;font-size:15px;line-height:1;color:#d4d4d4;cursor:pointer;padding:0;position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:2;touch-action:manipulation}
 .imp-star.on{color:var(--gold)}
 .imp-pin-wrap{margin:2px 0 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
-.imp-pin{position:relative;overflow:hidden;border-radius:7px;touch-action:pan-y}
+.imp-pin{position:relative;overflow:hidden;border-radius:7px;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .imp-pin-bg{position:absolute;inset:0;display:flex;align-items:center;padding-left:6px;font-size:9px;font-weight:700;color:#fff;opacity:0}
 .imp-pin-row{display:flex;align-items:center;justify-content:center;gap:3px;padding:2px 4px;background:#fff;border:1px solid #eadfc2;border-radius:7px;position:relative;z-index:1;will-change:transform;line-height:1.25}
 .imp-pin-name{font-size:11px;font-weight:700;color:#111;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -2230,7 +2230,7 @@ function renderImpPin(){
           if(disp.slice(0,7)===ym&&!seen[key]&&impOf(e,disp)){
             const excluded=exc.includes(disp);
             const legacyPaid=excluded&&(state.paidLog||[]).some(x=>x.name===e.name&&x.dateKey===disp);
-            if(paidMap[key])list.push({r:paidMap[key],paid:true});
+            if(paidMap[key]){if(!paidMap[key].hidden)list.push({r:paidMap[key],paid:true});}
             else if(legacyPaid){const x=(state.paidLog||[]).find(x=>x.name===e.name&&x.dateKey===disp);list.push({r:{id:e.id,dk:disp,name:e.name,type:e.type,amount:x.amount,repeat:true,loan:false,paidOn:''},paid:true});}
             else if(!excluded)list.push({e,dk:disp,amount:occAmt(e,oi,dk),paid:false});
             seen[key]=1;
@@ -2244,7 +2244,7 @@ function renderImpPin(){
     }
   });
   // 납부해서 목록에서 빠진 단일 항목
-  Object.keys(paidMap).forEach(k=>{const r=paidMap[k];if(!seen[k]&&r.dk&&r.dk.slice(0,7)===ym&&!r.repeat)list.push({r,paid:true});});
+  Object.keys(paidMap).forEach(k=>{const r=paidMap[k];if(!seen[k]&&!r.hidden&&r.dk&&r.dk.slice(0,7)===ym&&!r.repeat)list.push({r,paid:true});});
   // 지난달 이전 기록 정리
   Object.keys(paidMap).forEach(k=>{if(paidMap[k].dk<start)delete paidMap[k];});
   list.forEach(x=>{if(x.paid){x.dk=x.r.dk;x.name=x.r.name;}else x.name=x.e.name;});
@@ -2255,16 +2255,29 @@ function renderImpPin(){
   el.querySelectorAll('.imp-pin').forEach(card=>{
     const row=card.querySelector('.imp-pin-row'),bg=card.querySelector('.imp-pin-bg'),x=_impPinList[+card.dataset.i];
     bg.textContent=x.paid?'취소':'납부';bg.style.background=x.paid?'#999':'#4db8d4';
-    let sx=0,sy=0,dx=0,sw=false;
+    let sx=0,sy=0,dx=0,sw=false,lp=null,lpDone=false;
     const reset=()=>{row.style.transition='transform .2s ease';row.style.transform='';bg.style.opacity='0';};
-    card.addEventListener('touchstart',ev=>{sx=ev.touches[0].clientX;sy=ev.touches[0].clientY;dx=0;sw=false;row.style.transition='none';},{passive:true});
+    const clearLp=()=>{if(lp){clearTimeout(lp);lp=null;}};
+    card.addEventListener('contextmenu',ev=>ev.preventDefault());
+    card.addEventListener('touchstart',ev=>{sx=ev.touches[0].clientX;sy=ev.touches[0].clientY;dx=0;sw=false;lpDone=false;row.style.transition='none';
+      if(x.paid){clearLp();lp=setTimeout(()=>{lp=null;lpDone=true;navigator.vibrate&&navigator.vibrate(40);impPinHide(x);},550);}},{passive:true});
     card.addEventListener('touchmove',ev=>{
       dx=ev.touches[0].clientX-sx;const dy=ev.touches[0].clientY-sy;
+      if(Math.abs(dx)>8||Math.abs(dy)>8)clearLp();
+      if(lpDone)return;
       if(dx>8&&Math.abs(dy)<30){sw=true;ev.preventDefault();row.style.transform='translateX('+Math.min(70,dx)+'px)';bg.style.opacity=Math.min(1,dx/45);}
     },{passive:false});
-    card.addEventListener('touchend',()=>{if(sw&&dx>45)impPinToggle(x);else reset();sw=false;});
-    card.addEventListener('touchcancel',()=>{reset();sw=false;});
+    card.addEventListener('touchend',()=>{clearLp();if(lpDone){sw=false;return;}if(sw&&dx>45)impPinToggle(x);else reset();sw=false;});
+    card.addEventListener('touchcancel',()=>{clearLp();reset();sw=false;});
   });
+}
+// 완료 칸 꾹 누르기 → 상단에서만 숨기기
+function impPinHide(x){
+  if(!state.impPaid)state.impPaid={};
+  const k=x.r.id+'|'+x.r.dk;
+  if(!state.impPaid[k])state.impPaid[k]=x.r;
+  state.impPaid[k].hidden=true;
+  renderImpPin();save();
 }
 function impPinToggle(x){
   if(x.paid)cfUnpayOcc(x.r);
