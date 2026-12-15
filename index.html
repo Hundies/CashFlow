@@ -227,6 +227,18 @@ h1{font-size:36px;color:#888;font-weight:400;letter-spacing:.01em;pointer-events
 .pending-card .t-dot{opacity:0.45}
 .imp-star{background:none;border:none;font-size:15px;line-height:1;color:#d4d4d4;cursor:pointer;padding:0;position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:2;touch-action:manipulation}
 .imp-star.on{color:var(--gold)}
+.imp-pin-wrap{margin:2px 0 12px;display:flex;flex-direction:column;gap:5px}
+.imp-pin{position:relative;overflow:hidden;border-radius:10px;touch-action:pan-y}
+.imp-pin-bg{position:absolute;inset:0;display:flex;align-items:center;padding-left:16px;font-size:12px;font-weight:700;color:#fff;opacity:0}
+.imp-pin-row{display:flex;align-items:center;gap:7px;padding:9px 12px;background:#faf6ec;border:1px solid #eadfc2;border-radius:10px;position:relative;z-index:1;will-change:transform}
+.imp-pin-star{color:var(--gold);font-size:13px;line-height:1}
+.imp-pin-name{flex:1;font-size:13px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imp-pin-day{font-size:11px;color:var(--t2)}
+.imp-pin-st{font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px;flex-shrink:0}
+.imp-pin-st.unpaid{color:#e03030;background:#fdeaea}
+.imp-pin-st.paid{color:#fff;background:#4db8d4}
+.imp-pin.done .imp-pin-row{background:#f4f4f4;border-color:#e6e6e6}
+.imp-pin.done .imp-pin-name,.imp-pin.done .imp-pin-star{color:#aaa}
 .t-impl{background:#c9a54a;color:#fff;font-size:11px;font-weight:500;line-height:1.3;border-radius:10px;padding:1px 7px;margin-left:6px;flex-shrink:0}
 .t-name.imp{font-weight:700;color:#111}
 .t-dot.star{width:auto;height:auto;background:none;border-radius:0;font-size:12px;line-height:1;margin-left:-3px}
@@ -398,6 +410,7 @@ body.wl-dragging,body.wl-dragging *{-webkit-user-select:none!important;user-sele
 
 <!-- 현금흐름 -->
 <div class="page active" id="page-cashflow">
+  <div id="imp-pin"></div>
   <div id="timeline-content"></div>
 </div>
 
@@ -551,7 +564,7 @@ body.wl-dragging,body.wl-dragging *{-webkit-user-select:none!important;user-sele
   <div class="cf-modal">
     <div class="cf-modal-hdr"><span class="cf-modal-title">내역 추가</span><button class="cf-modal-x" onclick="closeCfModal()">✕</button></div>
     <div class="cf-modal-body">
-      <div class="form-row"><label>항목명</label><input type="text" id="cf-name" lang="ko" inputmode="text" autocomplete="off"></div>
+      <div class="form-row"><label>항목명</label><div style="position:relative"><button type="button" class="imp-star" id="cf-important" onclick="this.classList.toggle('on')">★</button><input type="text" id="cf-name" lang="ko" inputmode="text" autocomplete="off" style="padding-left:28px"></div></div>
       <div class="qb-row" id="qb-row">
         <button class="qb-btn" data-idx="0"></button><button class="qb-btn" data-idx="1"></button><button class="qb-btn" data-idx="2"></button><button class="qb-btn" data-idx="3"></button>
       </div>
@@ -1067,7 +1080,7 @@ const hint=(i,h)=>{const r=document.getElementById(i).value;const v=parseFloat(r
 
 // ── 저장/불러오기 ──
 async function save(){
-  const data=JSON.stringify({cashflow:state.cashflow,loans:state.loans,fixed:state.fixed,assets:state.assets,assetGoals:state.assetGoals,currentBalance:state.currentBalance,paidLog:state.paidLog,wishes:state.wishes,wishOn:state.wishOn,sv:{title:sv.title,goal:sv.goal,saved:sv.saved,log:sv.log},quickBtns,lt});
+  const data=JSON.stringify({cashflow:state.cashflow,loans:state.loans,fixed:state.fixed,assets:state.assets,assetGoals:state.assetGoals,currentBalance:state.currentBalance,paidLog:state.paidLog,impPaid:state.impPaid||{},wishes:state.wishes,wishOn:state.wishOn,sv:{title:sv.title,goal:sv.goal,saved:sv.saved,log:sv.log},quickBtns,lt});
   try{if(window.storage)await window.storage.set('cf_data',data);else localStorage.setItem('cf_data',data);}
   catch(e){try{localStorage.setItem('cf_data',data);}catch(e2){}}
 }
@@ -1080,6 +1093,7 @@ async function load(){
     const p=JSON.parse(s);
     if(p.cashflow)state.cashflow=p.cashflow;
     if(p.paidLog)state.paidLog=p.paidLog;
+    if(p.impPaid)state.impPaid=p.impPaid;
     if(p.loans)state.loans=p.loans;
     if(p.fixed)state.fixed=p.fixed;
     if(p.assets)state.assets=p.assets;
@@ -1462,6 +1476,7 @@ function openCfModal(){
 function closeCfModal(){
   document.getElementById('cfOverlay').classList.remove('show');
   ['cf-name','cf-amount'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cf-important').classList.remove('on');
   ['cf-hint'].forEach(id=>document.getElementById(id).textContent='');
   document.getElementById('cf-hint').textContent='';
   document.getElementById('cf-date').value=todayStr;
@@ -1517,7 +1532,7 @@ function addCashflow(){
   const name=document.getElementById('cf-name').value.trim(),amount=getRawAmt('cf-amount'),date=document.getElementById('cf-date').value;
   const memo=document.getElementById('cf-memo-field').value.trim();
   if(!name){alert('항목명을 입력해주세요');return;}if(!amount||amount<=0){alert('금액을 입력해주세요');return;}if(!date){alert('날짜를 선택해주세요');return;}
-  state.cashflow.push({id:Date.now(),type:cfType,name,amount,date,repeat:cfRepeatOn,repeatType:cfRepeatType,repeatUntil:cfRepeatUntil,repeatDows:cfRepeatDows,repeatDom:cfRepeatDom,repeatTotal:cfRepeatOn?cfRepeatTotal:0,lastAmount:cfRepeatOn?cfRepeatLast:0,altAmount:cfRepeatOn?cfRepeatAlt:0,altFlip:false,prepend:cfPrependOn,pending:cfPendingOn,monthEnd:cfMonthEndOn,memo});
+  state.cashflow.push({id:Date.now(),type:cfType,name,amount,date,repeat:cfRepeatOn,repeatType:cfRepeatType,repeatUntil:cfRepeatUntil,repeatDows:cfRepeatDows,repeatDom:cfRepeatDom,repeatTotal:cfRepeatOn?cfRepeatTotal:0,lastAmount:cfRepeatOn?cfRepeatLast:0,altAmount:cfRepeatOn?cfRepeatAlt:0,altFlip:false,prepend:cfPrependOn,pending:cfPendingOn,monthEnd:cfMonthEndOn,important:document.getElementById('cf-important').classList.contains('on'),memo});
   closeCfModal();renderTimeline();save();
 }
 function openCfEdit(id,dateKey){
@@ -1819,6 +1834,7 @@ function buildTimelineData(){
 }
 
 function renderTimeline(){
+  renderImpPin();
   const el=document.getElementById('timeline-content');
   if(!state.cashflow.length){_tlBm={};calcWishes();el.innerHTML=wishNowHtml();_tlRenderedMax='';return;}
   buildTimelineData();
@@ -1866,7 +1882,7 @@ function renderTimelineChunk(upToMk){
         const memoText=(item.memoByDate&&item.memoByDate[item.dateKey])||item.memo||'';
         const memoBtn=memoText?'<button class="cf-card-memo-btn" onclick="event.stopPropagation();openCfMemoForItem('+item.id+',\''+item.dateKey+'\')">'+cfNoteSvg+'</button>':'';
         const imp=impOf(item,item.dateKey);
-        cardHtml+='<div class="cf-card'+(item.pending?' pending-card':'')+(imp?' important-card':'')+'" data-id="'+item.id+'" data-datekey="'+item.dateKey+'"><div class="cf-delete-bg"><div class="cf-trash-left">'+editSvg+'</div><div class="cf-pay-bg" style="position:absolute;inset:0;background:#4db8d4;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;opacity:0"><div style="font-size:9px;font-weight:700;color:#fff">납부</div>'+paySvg+'</div><div class="cf-trash-right">'+trashSvg+'</div></div><div class="timeline-item"><div class="t-dot '+item.type+(imp?' star':'')+'">'+(imp?'★':'')+'</div><div class="t-body"><div class="t-name-row"><span class="t-name'+(imp?' imp':'')+'">'+item.name+'</span>'+(imp?'<span class="t-impl">중요</span>':'')+(item.pending?'<span style="color:#e03030;font-size:10px;font-weight:600;margin-left:4px">· 보류 중</span>':'')+  (item.repeat?ripIco:'')+memoBtn+'</div></div><div class="t-amount '+item.type+'">'+(item.type==='income'?'':'-')+fmt(item.amount)+'원</div></div></div>'+div;
+        cardHtml+='<div class="cf-card'+(item.pending?' pending-card':'')+(imp?' important-card':'')+'" data-id="'+item.id+'" data-datekey="'+item.dateKey+'"><div class="cf-delete-bg"><div class="cf-trash-left">'+editSvg+'</div><div class="cf-pay-bg" style="position:absolute;inset:0;background:#4db8d4;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;opacity:0"><div style="font-size:9px;font-weight:700;color:#fff">납부</div>'+paySvg+'</div><div class="cf-trash-right">'+trashSvg+'</div></div><div class="timeline-item"><div class="t-dot '+item.type+(imp?' star':'')+'">'+(imp?'★':'')+'</div><div class="t-body"><div class="t-name-row"><span class="t-name'+(imp?' imp':'')+'">'+item.name+'</span>'+(item.pending?'<span style="color:#e03030;font-size:10px;font-weight:600;margin-left:4px">· 보류 중</span>':'')+  (item.repeat?ripIco:'')+memoBtn+'</div></div><div class="t-amount '+item.type+'">'+(item.type==='income'?'':'-')+fmt(item.amount)+'원</div></div></div>'+div;
       });
       if(!cardHtml){return;}
       let dt=0;items.forEach(it=>{if(!it.pending)dt+=it.type==='income'?it.amount:-it.amount;});rb+=dt;
@@ -2167,6 +2183,98 @@ function wishEdit(i,k,v){
 }
 function wishDel(i){const w=state.wishes[i];appConfirm('물건 삭제','"'+w.name+'"을(를) 목록에서 삭제할까?','삭제',()=>{state.wishes.splice(i,1);wishChanged();},true);}
 
+// ── 납부 처리 (타임라인·중요 납부 공용) ──
+function cfPayOcc(item,dk,shown){
+  const amt=item.type==='income'?shown:-shown;
+  let loan=false;
+  if(item.repeatTotal>0&&item.type==='expense'){if(!item.loanPayments)item.loanPayments=[];const dd=new Date(todayStr);item.loanPayments.unshift({date:todayStr,amount:shown,memo:(dd.getMonth()+1)+'월 '+dd.getDate()+'일 납부'});loan=true;}
+  const imp=impOf(item,dk);
+  const snap=item.repeat?null:JSON.parse(JSON.stringify(item));
+  logPaid(item,shown,dk);
+  if(!item.repeat){
+    state.cashflow=state.cashflow.filter(e=>String(e.id)!==String(item.id));
+  } else {
+    if(!item.exceptions)item.exceptions=[];
+    if(dk&&!item.exceptions.includes(dk))item.exceptions.push(dk);
+  }
+  state.currentBalance+=amt;
+  updateHeaderBalance();
+  if(imp){if(!state.impPaid)state.impPaid={};state.impPaid[item.id+'|'+dk]={id:item.id,dk,name:item.name,type:item.type,amount:shown,repeat:!!item.repeat,snap,loan,paidOn:todayStr};}
+}
+// 납부 취소 (다시 미납으로)
+function cfUnpayOcc(r){
+  const e=state.cashflow.find(x=>String(x.id)===String(r.id));
+  if(r.repeat){if(e&&e.exceptions)e.exceptions=e.exceptions.filter(x=>x!==r.dk);}
+  else if(!e&&r.snap)state.cashflow.push(r.snap);
+  state.currentBalance-=(r.type==='income'?r.amount:-r.amount);
+  updateHeaderBalance();
+  const pl=state.paidLog||[];
+  for(let i=pl.length-1;i>=0;i--){if(pl[i].name===r.name&&pl[i].dateKey===r.dk&&pl[i].amount===r.amount){pl.splice(i,1);break;}}
+  if(r.loan&&e&&e.loanPayments){const i=e.loanPayments.findIndex(p=>p.date===r.paidOn&&p.amount===r.amount);if(i>=0)e.loanPayments.splice(i,1);}
+  if(state.impPaid)delete state.impPaid[r.id+'|'+r.dk];
+}
+// ── 이번 달 중요 납부 (탭과 목록 사이) ──
+let _impPinList=[];
+function renderImpPin(){
+  const el=document.getElementById('imp-pin');if(!el)return;
+  const ym=todayStr.slice(0,7),start=ym+'-01',end=ym+'-31',mon=parseInt(ym.slice(5));
+  const paidMap=state.impPaid||{};
+  const list=[],seen={};
+  state.cashflow.forEach(e=>{
+    if(!e.name)return;
+    if(e.repeat){
+      const od=new Date(e.date).getDate(),isEnd=!!e.monthEnd,rt=e.repeatType||'monthly',dows=e.repeatDows||[],dom=e.repeatDom||null;
+      const until=e.repeatUntil&&e.repeatUntil<end?e.repeatUntil:end;
+      const exc=e.exceptions||[];
+      let dk=e.date,oi=0,guard=0;
+      while(dk<=until&&guard++<20000){
+        if(dk>=start){
+          const disp=(e.prepend&&dk!==todayStr)?prependToWorkday(dk):dk;
+          const key=e.id+'|'+disp;
+          if(disp.slice(0,7)===ym&&!seen[key]&&impOf(e,disp)){
+            const excluded=exc.includes(disp);
+            const legacyPaid=excluded&&(state.paidLog||[]).some(x=>x.name===e.name&&x.dateKey===disp);
+            if(paidMap[key])list.push({r:paidMap[key],paid:true});
+            else if(legacyPaid){const x=(state.paidLog||[]).find(x=>x.name===e.name&&x.dateKey===disp);list.push({r:{id:e.id,dk:disp,name:e.name,type:e.type,amount:x.amount,repeat:true,loan:false,paidOn:''},paid:true});}
+            else if(!excluded)list.push({e,dk:disp,amount:occAmt(e,oi,dk),paid:false});
+            seen[key]=1;
+          }
+        }
+        dk=nextRepByType(dk,rt,od,isEnd,dows,dom);oi++;
+      }
+    }else{
+      const disp=(e.prepend&&e.date!==todayStr)?prependToWorkday(e.date):e.date;
+      if(disp.slice(0,7)===ym&&impOf(e,disp)){seen[e.id+'|'+disp]=1;list.push({e,dk:disp,amount:e.amount,paid:false});}
+    }
+  });
+  // 납부해서 목록에서 빠진 단일 항목
+  Object.keys(paidMap).forEach(k=>{const r=paidMap[k];if(!seen[k]&&r.dk&&r.dk.slice(0,7)===ym&&!r.repeat)list.push({r,paid:true});});
+  // 지난달 이전 기록 정리
+  Object.keys(paidMap).forEach(k=>{if(paidMap[k].dk<start)delete paidMap[k];});
+  list.forEach(x=>{if(x.paid){x.dk=x.r.dk;x.name=x.r.name;}else x.name=x.e.name;});
+  list.sort((a,b)=>a.dk.localeCompare(b.dk));
+  _impPinList=list;
+  if(!list.length){el.innerHTML='';return;}
+  el.innerHTML='<div class="imp-pin-wrap">'+list.map((x,i)=>'<div class="imp-pin'+(x.paid?' done':'')+'" data-i="'+i+'"><div class="imp-pin-bg"></div><div class="imp-pin-row"><span class="imp-pin-star">★</span><span class="imp-pin-name">'+mon+'월 '+x.name+'</span><span class="imp-pin-day">'+parseInt(x.dk.slice(8))+'일</span><span class="imp-pin-st '+(x.paid?'paid':'unpaid')+'">'+(x.paid?'납부완료':'미납')+'</span></div></div>').join('')+'</div>';
+  el.querySelectorAll('.imp-pin').forEach(card=>{
+    const row=card.querySelector('.imp-pin-row'),bg=card.querySelector('.imp-pin-bg'),x=_impPinList[+card.dataset.i];
+    bg.textContent=x.paid?'미납으로':'납부완료';bg.style.background=x.paid?'#999':'#4db8d4';
+    let sx=0,sy=0,dx=0,sw=false;
+    const reset=()=>{row.style.transition='transform .2s ease';row.style.transform='';bg.style.opacity='0';};
+    card.addEventListener('touchstart',ev=>{sx=ev.touches[0].clientX;sy=ev.touches[0].clientY;dx=0;sw=false;row.style.transition='none';},{passive:true});
+    card.addEventListener('touchmove',ev=>{
+      dx=ev.touches[0].clientX-sx;const dy=ev.touches[0].clientY-sy;
+      if(dx>8&&Math.abs(dy)<30){sw=true;ev.preventDefault();row.style.transform='translateX('+Math.min(160,dx)+'px)';bg.style.opacity=Math.min(1,dx/100);}
+    },{passive:false});
+    card.addEventListener('touchend',()=>{if(sw&&dx>100)impPinToggle(x);else reset();sw=false;});
+    card.addEventListener('touchcancel',()=>{reset();sw=false;});
+  });
+}
+function impPinToggle(x){
+  if(x.paid)cfUnpayOcc(x.r);
+  else cfPayOcc(x.e,x.dk,x.amount);
+  renderTimeline();save();
+}
 function initCfSwipe(){
   document.querySelectorAll('.cf-card').forEach(card=>{
     let sx=0,sy=0,dx=0,sw=false;
@@ -2193,17 +2301,7 @@ function initCfSwipe(){
         const item=state.cashflow.find(e=>String(e.id)===String(card.dataset.id));
         if(item){
           const shown=(_tlAllItems.find(x=>String(x.id)===String(item.id)&&x.dateKey===card.dataset.datekey)||item).amount;
-          const amt=item.type==='income'?shown:-shown;
-          if(item.repeatTotal>0&&item.type==='expense'){if(!item.loanPayments)item.loanPayments=[];const dd=new Date(todayStr);item.loanPayments.unshift({date:todayStr,amount:shown,memo:(dd.getMonth()+1)+'월 '+dd.getDate()+'일 납부'});}
-          logPaid(item,shown,card.dataset.datekey);
-          if(!item.repeat){
-            state.cashflow=state.cashflow.filter(e=>String(e.id)!==String(card.dataset.id));
-          } else {
-            if(!item.exceptions)item.exceptions=[];
-            if(card.dataset.datekey&&!item.exceptions.includes(card.dataset.datekey))item.exceptions.push(card.dataset.datekey);
-          }
-          state.currentBalance+=amt;
-          updateHeaderBalance();
+          cfPayOcc(item,card.dataset.datekey,shown);
           inner.style.transition='transform .2s';inner.style.transform='translateX(400px)';card.style.opacity='0';card.style.transition='opacity .2s';
           setTimeout(()=>{renderTimeline();save();},220);
         }else resetCard();
