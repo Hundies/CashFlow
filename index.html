@@ -227,18 +227,14 @@ h1{font-size:36px;color:#888;font-weight:400;letter-spacing:.01em;pointer-events
 .pending-card .t-dot{opacity:0.45}
 .imp-star{background:none;border:none;font-size:15px;line-height:1;color:#d4d4d4;cursor:pointer;padding:0;position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:2;touch-action:manipulation}
 .imp-star.on{color:var(--gold)}
-.imp-pin-wrap{margin:2px 0 12px;display:flex;flex-direction:column;gap:5px}
-.imp-pin{position:relative;overflow:hidden;border-radius:10px;touch-action:pan-y}
-.imp-pin-bg{position:absolute;inset:0;display:flex;align-items:center;padding-left:16px;font-size:12px;font-weight:700;color:#fff;opacity:0}
-.imp-pin-row{display:flex;align-items:center;gap:7px;padding:9px 12px;background:#faf6ec;border:1px solid #eadfc2;border-radius:10px;position:relative;z-index:1;will-change:transform}
-.imp-pin-star{color:var(--gold);font-size:13px;line-height:1}
-.imp-pin-name{flex:1;font-size:13px;font-weight:700;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.imp-pin-day{font-size:11px;color:var(--t2)}
-.imp-pin-st{font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px;flex-shrink:0}
-.imp-pin-st.unpaid{color:#e03030;background:#fdeaea}
-.imp-pin-st.paid{color:#fff;background:#4db8d4}
-.imp-pin.done .imp-pin-row{background:#f4f4f4;border-color:#e6e6e6}
-.imp-pin.done .imp-pin-name,.imp-pin.done .imp-pin-star{color:#aaa}
+.imp-pin-wrap{margin:2px 0 10px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.imp-pin{position:relative;overflow:hidden;border-radius:7px;touch-action:pan-y}
+.imp-pin-bg{position:absolute;inset:0;display:flex;align-items:center;padding-left:6px;font-size:9px;font-weight:700;color:#fff;opacity:0}
+.imp-pin-row{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 3px;background:#fff;border:1px solid #eadfc2;border-radius:7px;position:relative;z-index:1;will-change:transform;line-height:1.25}
+.imp-pin-name{font-size:11px;font-weight:700;color:#111;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imp-pin-st{font-size:10px;font-weight:700;color:#e03030}
+.imp-pin.done .imp-pin-row{background:#f2f2f2;border-color:#e4e4e4}
+.imp-pin.done .imp-pin-name,.imp-pin.done .imp-pin-st{color:#aaa}
 .t-impl{background:#c9a54a;color:#fff;font-size:11px;font-weight:500;line-height:1.3;border-radius:10px;padding:1px 7px;margin-left:6px;flex-shrink:0}
 .t-name.imp{font-weight:700;color:#111}
 .t-dot.star{width:auto;height:auto;background:none;border-radius:0;font-size:12px;line-height:1;margin-left:-3px}
@@ -2255,18 +2251,18 @@ function renderImpPin(){
   list.sort((a,b)=>a.dk.localeCompare(b.dk));
   _impPinList=list;
   if(!list.length){el.innerHTML='';return;}
-  el.innerHTML='<div class="imp-pin-wrap">'+list.map((x,i)=>'<div class="imp-pin'+(x.paid?' done':'')+'" data-i="'+i+'"><div class="imp-pin-bg"></div><div class="imp-pin-row"><span class="imp-pin-star">★</span><span class="imp-pin-name">'+mon+'월 '+x.name+'</span><span class="imp-pin-day">'+parseInt(x.dk.slice(8))+'일</span><span class="imp-pin-st '+(x.paid?'paid':'unpaid')+'">'+(x.paid?'납부완료':'미납')+'</span></div></div>').join('')+'</div>';
+  el.innerHTML='<div class="imp-pin-wrap">'+list.map((x,i)=>'<div class="imp-pin'+(x.paid?' done':'')+'" data-i="'+i+'"><div class="imp-pin-bg"></div><div class="imp-pin-row"><span class="imp-pin-name">'+mon+'월 '+x.name+'</span><span class="imp-pin-st">'+(x.paid?'납부완료':'미납')+'</span></div></div>').join('')+'</div>';
   el.querySelectorAll('.imp-pin').forEach(card=>{
     const row=card.querySelector('.imp-pin-row'),bg=card.querySelector('.imp-pin-bg'),x=_impPinList[+card.dataset.i];
-    bg.textContent=x.paid?'미납으로':'납부완료';bg.style.background=x.paid?'#999':'#4db8d4';
+    bg.textContent=x.paid?'취소':'납부';bg.style.background=x.paid?'#999':'#4db8d4';
     let sx=0,sy=0,dx=0,sw=false;
     const reset=()=>{row.style.transition='transform .2s ease';row.style.transform='';bg.style.opacity='0';};
     card.addEventListener('touchstart',ev=>{sx=ev.touches[0].clientX;sy=ev.touches[0].clientY;dx=0;sw=false;row.style.transition='none';},{passive:true});
     card.addEventListener('touchmove',ev=>{
       dx=ev.touches[0].clientX-sx;const dy=ev.touches[0].clientY-sy;
-      if(dx>8&&Math.abs(dy)<30){sw=true;ev.preventDefault();row.style.transform='translateX('+Math.min(160,dx)+'px)';bg.style.opacity=Math.min(1,dx/100);}
+      if(dx>8&&Math.abs(dy)<30){sw=true;ev.preventDefault();row.style.transform='translateX('+Math.min(70,dx)+'px)';bg.style.opacity=Math.min(1,dx/45);}
     },{passive:false});
-    card.addEventListener('touchend',()=>{if(sw&&dx>100)impPinToggle(x);else reset();sw=false;});
+    card.addEventListener('touchend',()=>{if(sw&&dx>45)impPinToggle(x);else reset();sw=false;});
     card.addEventListener('touchcancel',()=>{reset();sw=false;});
   });
 }
