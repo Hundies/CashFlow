@@ -1748,12 +1748,14 @@ function closeCfRepeatChoice(){
 // ── 삭제 모달 ──
 function openDeleteModal(type,id,dateKey,card){
   _deleteType=type;_deleteId=id;_deleteDateKey=dateKey||null;_deleteCard=card||null;
-  const isRepeat=type==='cf'&&state.cashflow.find(e=>String(e.id)===String(id))?.repeat;
+  const _de=type==='cf'?state.cashflow.find(e=>String(e.id)===String(id)):null;
+  const isRepeat=!!(_de&&_de.repeat);
+  const impRep=isRepeat&&impOf(_de,dateKey||_de.date);
   document.getElementById('deleteTitle').textContent=isRepeat?'반복 항목 삭제':'삭제하시겠어요?';
-  document.getElementById('deleteDesc').textContent=isRepeat?'어떻게 삭제할까요?':'이 항목을 삭제하면 복구할 수 없어요.';
+  document.getElementById('deleteDesc').textContent=impRep?'중요 항목은 이번 달만 지워지고 다음 달에 다시 떠요.':isRepeat?'어떻게 삭제할까요?':'이 항목을 삭제하면 복구할 수 없어요.';
   document.getElementById('deleteSingleBtn').style.display=isRepeat?'block':'none';
   document.getElementById('deleteNormalBtn').style.display=isRepeat?'none':'block';
-  document.getElementById('deleteAllBtn').style.display=isRepeat?'block':'none';
+  document.getElementById('deleteAllBtn').style.display=(isRepeat&&!impRep)?'block':'none';
   openModal('deleteModal');
 }
 function cancelDelete(){
@@ -1767,6 +1769,7 @@ function cancelDelete(){
 function confirmDelete(){
   if(_deleteType==='cf'&&_deleteId){
     const e=state.cashflow.find(e=>String(e.id)===String(_deleteId));
+    if(e)impMarkDeleted(e,_deleteDateKey);
     if(e&&e.repeat&&_deleteDateKey){if(!e.exceptions)e.exceptions=[];if(!e.exceptions.includes(_deleteDateKey))e.exceptions.push(_deleteDateKey);}
     else state.cashflow=state.cashflow.filter(i=>String(i.id)!==String(_deleteId));
     save();
@@ -1781,6 +1784,8 @@ function confirmDelete(){
 }
 function confirmDeleteAll(){
   if(_deleteType==='cf'&&_deleteId){
+    const ie=state.cashflow.find(e=>String(e.id)===String(_deleteId));
+    if(ie&&ie.repeat&&impOf(ie,_deleteDateKey||ie.date)){confirmDelete();return;}
     // 이미 시작된 반복 항목은 지우지 않고 종료일을 어제로 → 전망에 지난 기록 유지
     const de=state.cashflow.find(e=>String(e.id)===String(_deleteId));
     if(de&&de.repeat&&!(de.repeatTotal>0)&&de.date<todayStr){const y=new Date(todayStr);y.setDate(y.getDate()-1);de.repeatUntil=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');}
@@ -2197,9 +2202,24 @@ function cfPayOcc(item,dk,shown){
   updateHeaderBalance();
   if(imp){if(!state.impPaid)state.impPaid={};state.impPaid[item.id+'|'+dk]={id:item.id,dk,name:item.name,type:item.type,amount:shown,repeat:!!item.repeat,snap,loan,paidOn:todayStr};}
 }
+// 중요 항목 삭제 → 상단 줄엔 완료로 남기기 (잔고는 그대로)
+function impMarkDeleted(e,dk){
+  const d=e.repeat?dk:((e.prepend&&e.date!==todayStr)?prependToWorkday(e.date):e.date);
+  if(!d||!impOf(e,d))return;
+  if(!state.impPaid)state.impPaid={};
+  const k=e.id+'|'+d;
+  if(state.impPaid[k])return;
+  state.impPaid[k]={id:e.id,dk:d,name:e.name,type:e.type,amount:e.amount,repeat:!!e.repeat,snap:e.repeat?null:JSON.parse(JSON.stringify(e)),loan:false,paidOn:todayStr,deleted:true};
+}
 // 납부 취소 (다시 미납으로)
 function cfUnpayOcc(r){
   const e=state.cashflow.find(x=>String(x.id)===String(r.id));
+  if(r.deleted){
+    if(r.repeat){if(e&&e.exceptions)e.exceptions=e.exceptions.filter(x=>x!==r.dk);}
+    else if(!e&&r.snap)state.cashflow.push(r.snap);
+    if(state.impPaid)delete state.impPaid[r.id+'|'+r.dk];
+    return;
+  }
   if(r.repeat){if(e&&e.exceptions)e.exceptions=e.exceptions.filter(x=>x!==r.dk);}
   else if(!e&&r.snap)state.cashflow.push(r.snap);
   state.currentBalance-=(r.type==='income'?r.amount:-r.amount);
